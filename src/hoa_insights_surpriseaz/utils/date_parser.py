@@ -20,18 +20,6 @@ def logger_date() -> str:
     return todays_date
 
 
-def sql_date() -> date:
-    """
-    Function provides today's date used for historical table timestamp (TS) columns
-
-    Returns:
-        date: todays date
-    """
-    todays_date: date = dt.date.today()
-
-    return todays_date
-
-
 def get_now() -> datetime:
     """
     Function gets datetime.now at time of invocation.

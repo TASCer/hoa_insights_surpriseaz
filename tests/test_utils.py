@@ -23,11 +23,6 @@ def test_date_parser() -> None:
     assert "-" in date
 
 
-def test_sql_date() -> None:
-    date = date_parser.sql_date()
-    assert date == dt.datetime.now().astimezone().date()
-
-
 def test_sql_timestamp() -> None:
     date: dt.date = date_parser.get_now()
     assert dt.date.isoformat(date)

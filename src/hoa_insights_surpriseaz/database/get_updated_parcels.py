@@ -19,7 +19,7 @@ from hoa_insights_surpriseaz.database.models_local import (
     Owner,
     Parcel,
 )
-from hoa_insights_surpriseaz.utils.date_parser import sql_date
+from hoa_insights_surpriseaz.utils.date_parser import get_now
 
 load_dotenv()
 
@@ -47,7 +47,7 @@ def changes(
                     HistoricalSales.SALE_PRICE,
                 )
                 .join(target=Parcel, onclause=HistoricalSales.APN == Parcel.APN)
-                .where(HistoricalSales.TS.like(f"{sql_date()}%"))
+                .where(HistoricalSales.TS >= get_now().date())
             )
             old_sales: list = [x for x in q_old_sales]
 
@@ -60,7 +60,7 @@ def changes(
                     HistoricalOwners.DEED_TYPE,
                 )
                 .join(target=Parcel, onclause=HistoricalOwners.APN == Parcel.APN)
-                .where(HistoricalOwners.TS.like(f"{sql_date()}%"))
+                .where(HistoricalOwners.TS >= get_now().date())
             )
             old_owners: list = [x for x in q_old_owners]
 
