@@ -1,6 +1,5 @@
 import csv
 import logging
-import os
 from logging import Logger
 from pathlib import Path
 from typing import Any
@@ -8,20 +7,24 @@ from typing import Any
 from dotenv import load_dotenv
 from sqlalchemy import Engine, Update, create_engine, exc, update
 from sqlalchemy.orm import Session
-
+from hoa_insights_surpriseaz.database.config import (
+    PROD_LOCAL_DB_URI,
+    MANAGEMENT_TABLE,
+    PROD_REMOTE_DB_URI,
+)
 from hoa_insights_surpriseaz.database.models_local import (
     CommunityManagement as MODEL_CM,
 )
 from hoa_insights_surpriseaz.schemas import CommunityManagement as SCHEMA_CM
+from hoa_insights_surpriseaz.config import (
+    MANAGEMENT_PDF_DOWNLOAD_LOCATION,
+    MANAGEMENT_CSV_FILE,
+    MANAGEMENT_CSV_LOCATION,
+)
 
 load_dotenv()
 
-LOCAL_DB_URI: str = f"{os.environ['PROD_LOCAL_DB_URI']}"
-REMOTE_DB_URI: str = f"{os.environ['PROD_REMOTE_DB_URI']}"
-
 logger: Logger = logging.getLogger(__name__)
-
-MANAGEMENT_TABLE: str = "community_managers"
 
 
 def get_managed_communities(parsed_csv: Path) -> list[str]:
@@ -35,23 +38,25 @@ def get_managed_communities(parsed_csv: Path) -> list[str]:
     try:
         with open(parsed_csv, "r") as f:
             reader = csv.reader(f)
-            communitities: list[str | Any] = [c for c in reader]
-            communitities.pop(0)
+            communities: list[str | Any] = [c for c in reader]
+            communities.pop(0)
     except FileNotFoundError as ffe:
-        communitities = []
+        communities = []
         logger.error(f"{ffe}")
 
-    return communitities
+    return communities
 
 
 def update_local_table(community_managers: list) -> None:
     """
-    Function updates the local community_managers table with data from the monthly pdf download.
+    Function updates the local community_managers table with data from the monthly PDF download.
 
-    :param file: management csv
+    :param community_managers: management
     """
     logger.info(f"updating local table: {MANAGEMENT_TABLE}")
-    local_engine: Engine = create_engine(f"mysql+pymysql://{LOCAL_DB_URI}", echo=False)
+    local_engine: Engine = create_engine(
+        f"mysql+pymysql://{PROD_LOCAL_DB_URI}", echo=False
+    )
     with Session(local_engine) as local_session:
         for manager in community_managers:
             m_id, community, situs, city, ph, email, mgr = manager
@@ -92,7 +97,7 @@ def update_local_table(community_managers: list) -> None:
 
 def update_remote_table(community_managers: list) -> None:
     remote_engine: Engine = create_engine(
-        f"mysql+pymysql://{REMOTE_DB_URI}", echo=False
+        f"mysql+pymysql://{PROD_REMOTE_DB_URI}", echo=False
     )
     """
     Function updates the remote community_managers table with data from the monthly pdf download.
@@ -139,11 +144,13 @@ def update_remote_table(community_managers: list) -> None:
     logger.info(f"updated remote table: {MANAGEMENT_TABLE}")
 
 
-def update_managers(managers_file: Path) -> None:
+def update_managers(
+    managers_file: Path = MANAGEMENT_CSV_LOCATION / MANAGEMENT_CSV_FILE,
+) -> None:
     """
-    Function updates the community_managers tables (local, remote) with data from the monthly pdf download.
+    Function updates the community_managers tables (local, remote) with data from the monthly PDF download.
 
-    :param file: management csv
+    :param managers_file: management csv
     """
     logger.info("STARTED: DATABASE TABLE UPDATES")
 
