@@ -47,6 +47,10 @@ POSSIBLE OTHER DATA SOURCES
 
 PDF financial report functionality now uses [weasyprint](https://pypi.org/project/weasyprint/)
 
+Community Management information provided by:
+- [Selenium](https://www.selenium.dev/) for PDF file download 
+- [tabula-py](https://tabula-py.readthedocs.io/en/latest/getting_started.html) for PDF file conversion 
+
 ---
 
 #### misc folder contains
