@@ -4,7 +4,6 @@ import sys
 import time
 from logging import Logger
 from pathlib import Path
-
 from dotenv import load_dotenv
 from selenium import webdriver
 from selenium.common.exceptions import (
@@ -18,28 +17,18 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 from webdriver_manager.firefox import GeckoDriverManager
 
-from hoa_insights_surpriseaz.config import PROJECT_ROOT
+from hoa_insights_surpriseaz.config import (
+    MANAGEMENT_PDF_DOWNLOAD_LOCATION,
+    MANAGEMENT_PDF_URL,
+    MANAGEMENT_PDF_XPATH,
+)
 
 load_dotenv()
 
-# SPACE TYPO FROM CITY 08-25 and extra "," after contact 2nd page
-PDF_DOWNLOADED_FILENAME: str = "HOA Contact List (PDF) .pdf"
-PDF_PATH: Path = Path.cwd() / "output" / "pdf"
-
-CSV_PATH: Path = (
-    Path.cwd().parent / "hoa_insights_surpriseaz" / "database" / "setup" / "seed_data"
-)
-CSV_FILENAME: str = "surpriseaz-hoa-management.csv"
-
 logger: Logger = logging.getLogger(__name__)
 
-URL: str = os.environ["HOA_MANAGEMENT_URL"]
-XPATH = "/html/body/div[4]/div/div[2]/div[2]/div[3]/div/div/div[1]/div/div[2]/div[1]/div[2]/div/div/div/div/div[2]/div/div/div/div/div/div/div/div/div/div/div/div[2]/div/ul/li/a"
 
-DOWNLOAD_TO: Path = PROJECT_ROOT / "output" / "pdf"
-
-
-def download() -> None:
+def download(save_to: Path = MANAGEMENT_PDF_DOWNLOAD_LOCATION) -> None:
     """
     Function creates a Selenium browser/driver to download HOA management file from city website.
 
@@ -53,7 +42,7 @@ def download() -> None:
         options.set_preference("browser.download.folderList", 2)
         options.set_preference("browser.download.manager.showWhenStarting", False)
         options.set_preference("browser.download.manager.focusWhenStarting", False)
-        options.set_preference("browser.download.dir", os.path.abspath(DOWNLOAD_TO))
+        options.set_preference("browser.download.dir", os.path.abspath(save_to))
         options.set_preference("browser.helperApps.alwaysAsk.force", False)
         options.set_preference("browser.download.manager.alertOnEXEOpen", False)
         options.set_preference("browser.download.manager.closeWhenDone", True)
@@ -79,15 +68,15 @@ def download() -> None:
         logger.critical(f"{driver_err!s}")
         sys.exit()
 
-    firefox_browser.get(URL)
+    firefox_browser.get(MANAGEMENT_PDF_URL)
 
     try:
         pdf_link = WebDriverWait(firefox_browser, 30).until(
-            EC.presence_of_element_located((By.XPATH, XPATH))
+            EC.presence_of_element_located((By.XPATH, MANAGEMENT_PDF_XPATH))
         )
-        # Retry in case DOM rerefreshes *per intrnet)
+        # Retry in case DOM refreshes *per internet
         pdf_link = WebDriverWait(firefox_browser, 30).until(
-            EC.presence_of_element_located((By.XPATH, XPATH))
+            EC.presence_of_element_located((By.XPATH, MANAGEMENT_PDF_XPATH))
         )
 
         pdf_link.click()

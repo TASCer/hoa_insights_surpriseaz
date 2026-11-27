@@ -3,7 +3,7 @@ from logging import Logger
 
 from sqlalchemy import Engine, exc, text
 
-from hoa_insights_surpriseaz.database.config import UPDATE_COMMUNITIES
+from hoa_insights_surpriseaz.database.config import PROC_UPDATE_COMMUNITIES
 
 logger: Logger = logging.getLogger(__name__)
 
@@ -18,7 +18,7 @@ def all_procs(engine: Engine) -> bool:
     try:
         with engine.connect() as conn, conn.begin():
             conn.execute(
-                text(f"""CREATE DEFINER=`todd`@`%` PROCEDURE `{UPDATE_COMMUNITIES}`()
+                text(f"""CREATE DEFINER=`todd`@`%` PROCEDURE `{PROC_UPDATE_COMMUNITIES}`()
                 BEGIN
                 SELECT COMMUNITY , count(COMMUNITY) as COUNT FROM parcels group by COMMUNITY order by COMMUNITY;
 
@@ -27,7 +27,7 @@ def all_procs(engine: Engine) -> bool:
 
                 END""")
             )
-        logger.info(f"\t\t'{UPDATE_COMMUNITIES}' created")
+        logger.info(f"\t\t'{PROC_UPDATE_COMMUNITIES}' created")
 
     except exc.SQLAlchemyError as e:
         logger.critical(str(e))
