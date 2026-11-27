@@ -34,7 +34,7 @@ def download(save_to: Path = MANAGEMENT_PDF_DOWNLOAD_LOCATION) -> None:
 
     :return: downloaded file, new file, csv file
     """
-    logger.info("\tSTARTED: MANAGEMENT PDF DOWNLOAD")
+    logger.info("\tSTARTED: MANAGEMENT PDF FILE DOWNLOAD")
 
     try:
         options = webdriver.FirefoxOptions()
@@ -90,7 +90,7 @@ def download(save_to: Path = MANAGEMENT_PDF_DOWNLOAD_LOCATION) -> None:
 
     time.sleep(10)
 
-    logger.info("\tCOMPLETED: MANAGEMENT PDF DOWNLOAD")
+    logger.info("\tCOMPLETED: MANAGEMENT PDF FILE DOWNLOAD")
 
     firefox_browser.quit()
 
