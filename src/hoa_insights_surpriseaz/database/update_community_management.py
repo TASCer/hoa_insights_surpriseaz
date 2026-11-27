@@ -17,7 +17,6 @@ from hoa_insights_surpriseaz.database.models_local import (
 )
 from hoa_insights_surpriseaz.schemas import CommunityManagement as SCHEMA_CM
 from hoa_insights_surpriseaz.config import (
-    MANAGEMENT_PDF_DOWNLOAD_LOCATION,
     MANAGEMENT_CSV_FILE,
     MANAGEMENT_CSV_LOCATION,
 )
