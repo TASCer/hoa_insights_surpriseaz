@@ -3,14 +3,14 @@ import pytest
 from dotenv import load_dotenv
 
 from conftest import TEST_LOCAL_DB_URI
-from hoa_insights_surpriseaz.database import get_updated_parcels
+from hoa_insights_surpriseaz.database import get_updated_parcel_data
 
 load_dotenv()
 
 
 @pytest.mark.order(-1)
 def test_get_updates_db() -> None:
-    new_owners, old_owners, new_sales, old_sales = get_updated_parcels.changes(
+    new_owners, old_owners, new_sales, old_sales = get_updated_parcel_data.all_updates(
         TEST_LOCAL_DB_URI
     )
     print("OWNERS", new_owners[0][0])
