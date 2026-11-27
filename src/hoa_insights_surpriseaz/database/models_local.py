@@ -68,6 +68,30 @@ class Rentals(Base):
     CONTACT_PH: Mapped[str] = mapped_column(String(120))
 
 
+class HistoricalRegisteredRentals(Base):
+    __tablename__ = "historical_registered_rentals"
+    APN: Mapped[str] = mapped_column(
+        ForeignKey("owners.APN"), primary_key=True, nullable=False
+    )
+    OWNER: Mapped[str] = mapped_column(String(120), index=True)
+    OWNER_TYPE: Mapped[str] = mapped_column(String(40))
+    CONTACT: Mapped[str] = mapped_column(String(120))
+    CONTACT_ADX: Mapped[str] = mapped_column(String(120))
+    CONTACT_PH: Mapped[str] = mapped_column(String(120))
+    TS: Mapped[dt.datetime] = mapped_column(TIMESTAMP(fsp=6), index=True)
+
+
+class HistoricalRentalContacts(Base):
+    __tablename__ = "historical_rental_contacts"
+    APN: Mapped[str] = mapped_column(
+        ForeignKey("owners.APN"), primary_key=True, nullable=False
+    )
+    CONTACT: Mapped[str] = mapped_column(String(120))
+    CONTACT_ADX: Mapped[str] = mapped_column(String(120))
+    CONTACT_PH: Mapped[str] = mapped_column(String(120))
+    TS: Mapped[dt.datetime] = mapped_column(TIMESTAMP(fsp=6), index=True)
+
+
 class HistoricalSales(Base):
     __tablename__ = "historical_sales"
     APN: Mapped[str] = mapped_column(
