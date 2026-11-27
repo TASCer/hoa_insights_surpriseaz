@@ -8,7 +8,7 @@ from hoa_insights_surpriseaz.database.config import UPDATE_COMMUNITIES
 logger: Logger = logging.getLogger(__name__)
 
 
-def all(engine: Engine) -> bool:
+def all_procs(engine: Engine) -> bool:
     """
     Function creates stored procedure(s).
 

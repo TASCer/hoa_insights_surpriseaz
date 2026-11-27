@@ -32,9 +32,9 @@ def create(engine: Engine) -> bool:
         return False
 
     models_local.Base.metadata.create_all(engine)
-    triggers: bool = create_local_triggers.all(engine)
+    triggers: bool = create_local_triggers.all_triggers(engine)
     views: bool = create_local_views.all_views(engine)
-    stored_proc: bool = create_local_procs.all(engine)
+    stored_proc: bool = create_local_procs.all_procs(engine)
     if all((triggers, views, stored_proc)):
         logger.info("DATABASE CREATED")
         return True
