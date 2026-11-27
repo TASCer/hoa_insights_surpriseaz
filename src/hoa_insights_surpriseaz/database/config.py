@@ -6,15 +6,13 @@ from hoa_insights_surpriseaz.config import PROJECT_ROOT
 
 load_dotenv()
 
+# DATABASE CONNECT
 PROD_LOCAL_DB_URI = f"{os.environ['PROD_LOCAL_DB_USER']}:{os.environ['PROD_LOCAL_DB_USER_PASSWORD']}@{os.environ['PROD_LOCAL_DB_HOST']}/{os.environ['PROD_LOCAL_DB_NAME']}"
 PROD_REMOTE_DB_URI = f"{os.environ['PROD_REMOTE_DB_USER']}:{os.environ['PROD_REMOTE_DB_USER_PASSWORD']}@{os.environ['PROD_REMOTE_DB_HOST']}/{os.environ['PROD_REMOTE_DB_NAME']}"
 PROD_LOCAL_DB_NAME: str = f"{os.environ['PROD_LOCAL_DB_NAME']}"
 PROD_LOCAL_DB_USER: str = f"{os.environ['PROD_LOCAL_DB_USER']}"
 PROD_LOCAL_DB_HOST = f"{os.environ['PROD_LOCAL_DB_HOST']}"
-UPDATE_COMMUNITIES: str = "update_communities"
-OWNERS_TABLE: str = "owners"
-PARCELS_TABLE: str = "parcels"
-
+# DATABASE VIEWS
 VIEW_COMMUNITY_RENTAL_TYPES: str = "community_rental_owner_types"
 VIEW_TOP_RENTAL_TYPES: str = "top_rental_ownership_type"
 VIEW_TOP_REGISTERED_RENTAL_OWNERS: str = "top_registered_rental_ownership"
@@ -25,13 +23,18 @@ VIEW_CLASSED_RENTALS: str = "classed_rentals"
 VIEW_RENTAL_CONTACTS: str = "rental_contacts"
 VIEW_COMMUNITY_SALES: str = "community_sales"
 VIEW_PARCEL_OWNER_HISTORY = "parcel_historical_ownership"
+# DATABASE PROCEDURES
+PROC_UPDATE_COMMUNITIES: str = "update_communities"
+# DATABASE TABLES
 RENTALS_TABLE: str = "rentals"
+OWNERS_TABLE: str = "owners"
+PARCELS_TABLE: str = "parcels"
 COMMUNITY_TABLE: str = "communities"
-
-DB_INIT_LOG_NAME = "__database-setup__log"
+MANAGEMENT_TABLE: str = "community_managers"
+# DATABASE LOGGING
+DB_INIT_LOG_NAME = "__database-setup__.log"
 DB_INIT_LOG = PROJECT_ROOT / "database" / "setup" / DB_INIT_LOG_NAME
 
-# TODO REDO this
 management_ids: list = [
     1,
     4,
