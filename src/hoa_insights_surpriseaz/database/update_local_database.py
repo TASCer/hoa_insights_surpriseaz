@@ -2,12 +2,11 @@ import logging
 import sys
 from logging import Logger
 
-from sqlalchemy import Engine, Insert, create_engine, exc, text
+from sqlalchemy import Engine, Insert, create_engine, exc
 from sqlalchemy.dialects.mysql import insert
 
 from hoa_insights_surpriseaz.config import (
     PROD_LOCAL_DB_HOST,
-    PROD_LOCAL_DB_NAME,
     PROD_LOCAL_DB_URI,
 )
 from hoa_insights_surpriseaz.database import models_local
@@ -70,22 +69,17 @@ def owners(latest_parsed_owners: list, db_uri: str = PROD_LOCAL_DB_URI) -> None:
 
 def rentals(
     latest_parsed_rentals: list,
-    db_name: str = PROD_LOCAL_DB_NAME,
     db_uri: str = PROD_LOCAL_DB_URI,
 ) -> None:
     """
     Function updates the local rentals table.
 
     :param latest_parsed_rentals: sequence Rental instances
-    :param db_name: database name, defaults to LOCAL_DB_NAME
     :param db_uri: database identifier, defaults to LOCAL_DB_URI
     """
     engine: Engine = create_engine(f"mysql+pymysql://{db_uri}")
 
     with engine.connect() as conn, conn.begin():
-        delete_rentals: str = f"DELETE from {db_name}.{RENTALS_TABLE};"
-        dropped = conn.execute(text(delete_rentals))
-        print(dropped)
         for rental in latest_parsed_rentals:
             try:
                 insert_statement: Insert = insert(models_local.Rentals).values(
@@ -97,7 +91,14 @@ def rentals(
                     CONTACT_PH=rental.CONTACT_PH,
                 )
 
-                conn.execute(insert_statement)
+                upsert_statement: Insert = insert_statement.on_duplicate_key_update(
+                    OWNER=rental.OWNER,
+                    OWNER_TYPE=rental.OWNER_TYPE,
+                    CONTACT=rental.CONTACT,
+                    CONTACT_ADX=rental.CONTACT_ADX,
+                    CONTACT_PH=rental.CONTACT_PH,
+                )
+                conn.execute(upsert_statement)
 
             except exc.OperationalError as e:
                 logger.error(e)
