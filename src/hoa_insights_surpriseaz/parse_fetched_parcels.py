@@ -11,12 +11,12 @@ logger: Logger = logging.getLogger(__name__)
 
 def owners_data(api_data: Sequence[dict]) -> tuple[list[Owners], list[Rentals]]:
     """
-    Function parses consumed parcel owner rental data from ASSESSOR API to determine sole contact information for web.
+    Function parses consumed OWNER and RENTAL data from county API.
 
-    NOTE: Rental owner name,address,phone are always returned by API. Function tries agent or business contacts first.
+    NOTE: A rental's owner, name, address, and phone number are ALWAYS returned by API. Function tries agent or business contacts first.
 
-    :param api_data: list of owner rental API data
-    :return: list of Rentals instances
+    :param api_data: API response dicts
+    :return: lists of Rentals and Owners instances
     """
     logger.info(f"\tStarted parsing: {Rentals.__name__}")
     parsed_rental_instances: list[Rentals] = []
