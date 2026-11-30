@@ -4,6 +4,7 @@ import sys
 import time
 from logging import Logger
 from pathlib import Path
+
 from dotenv import load_dotenv
 from selenium import webdriver
 from selenium.common.exceptions import (
@@ -32,7 +33,8 @@ def download(save_to: Path = MANAGEMENT_PDF_DOWNLOAD_LOCATION) -> None:
     """
     Function creates a Selenium browser/driver to download HOA management file from city website.
 
-    :return: downloaded file, new file, csv file
+    :param save_to: Path where the PDF file will be downloaded to. Defaults to output/pdf
+
     """
     logger.info("\tSTARTED: MANAGEMENT PDF FILE DOWNLOAD")
 
