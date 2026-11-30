@@ -20,7 +20,7 @@
     "APL_flag": "1",
     "Owner": {
         "OwnerID": "6E068065-1CB9-4116-9A25-1599C62CC275",
-        "Ownership": "BEAUCHAMP LOUISE A\/ROBERT D",
+        "Ownership": "BEAUCHAMP LOUISE A",
         "InCareOf": null,
         "ContoOwnership": "",
         "MailingAddress1": "16883 W SOFT WIND DR",
@@ -30,10 +30,10 @@
         "MailingZip": "85387",
         "MailingCountry": "USA",
         "MostCurrentDeed": "20120824925",
-        "DeedDate": "09\/12\/2012",
-        "DeedType": "WD",
-        "SalePrice": null,
-        "SaleDate": null,
+        "DeedDate": "09\/12\/2026",
+        "DeedType": "DD",
+        "SalePrice": 455000,
+        "SaleDate": "10\/12\/2026",
         "Redacted": false,
         "FullMailingAddress": "16883 W SOFT WIND DR, SURPRISE, AZ 85387",
         "DeedTypeID": null

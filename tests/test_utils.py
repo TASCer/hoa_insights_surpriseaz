@@ -29,7 +29,7 @@ def test_sql_timestamp() -> None:
 
 
 def test_format_api_date() -> None:
-    no_date: dt.date = date_parser.api_date(date=None)
+    no_date: dt.date = date_parser.api_date(consumed_date=None)
     assert no_date == dt.date(1901, 1, 1)
 
     has_date: dt.date = date_parser.api_date("2025-08-09")
@@ -66,7 +66,7 @@ def test_apn_formatter(apn_before, len_before, apn_after, len_after) -> None:
     ],
 )
 def test_phones(ph_num, expected):
-    ph_num = number_formatter.format_phone(ph_num)
+    ph_num = number_formatter.format_phone_number(ph_num)
     assert ph_num == expected
 
 
