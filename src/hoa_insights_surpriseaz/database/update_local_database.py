@@ -21,7 +21,6 @@ def owners(latest_parsed_owners: list, db_uri: str = PROD_LOCAL_DB_URI) -> None:
 
     :param latest_parsed_owners: sequence Owner instances
     :param db_uri: database identifier, defaults to LOCAL_DB_URI
-    # :param db_name: database name, defaults to LOCAL_DB_NAME
     """
 
     engine: Engine = create_engine(f"mysql+pymysql://{db_uri}")
