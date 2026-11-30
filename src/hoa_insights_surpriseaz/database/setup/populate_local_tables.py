@@ -3,12 +3,7 @@ import logging
 from logging import Logger
 from pathlib import Path
 
-# from dotenv import load_dotenv
-from sqlalchemy import Result, exc, select
-from sqlalchemy.orm import Session
-from sqlalchemy.sql import func
-
-from hoa_insights_surpriseaz import convert_community_management
+from hoa_insights_surpriseaz import process_fetched_community_management
 from hoa_insights_surpriseaz.config import PDF_REPORT_CHANGES
 from hoa_insights_surpriseaz.database import models_local
 from hoa_insights_surpriseaz.database.config import management_ids
@@ -18,7 +13,9 @@ from hoa_insights_surpriseaz.database.update_community_management import (
 from hoa_insights_surpriseaz.fetch_community_management import download
 from hoa_insights_surpriseaz.schemas import Community, CommunityManagement, Parcels
 
-# load_dotenv()
+from sqlalchemy import Result, exc, select
+from sqlalchemy.orm import Session
+from sqlalchemy.sql import func
 
 logger: Logger = logging.getLogger(__name__)
 
@@ -40,7 +37,7 @@ def community_management(db: Session, management_file: Path) -> bool:
             print("Fetching Community Management Data")
 
             download()
-            convert_community_management.pdf_to_csv(
+            process_fetched_community_management.get_latest(
                 pdf_file=PDF_REPORT_CHANGES.parent,
                 csv_file=management_file,
             )

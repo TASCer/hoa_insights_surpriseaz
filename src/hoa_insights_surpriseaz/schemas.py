@@ -3,7 +3,10 @@ from datetime import date
 from pydantic import BaseModel, field_validator
 
 from hoa_insights_surpriseaz.utils import date_parser
-from hoa_insights_surpriseaz.utils.number_formatter import format_apn, format_phone
+from hoa_insights_surpriseaz.utils.number_formatter import (
+    format_apn,
+    format_phone_number,
+)
 
 
 class Community(BaseModel):
@@ -83,7 +86,7 @@ class Rentals(BaseModel):
 
     @field_validator("CONTACT_PH")
     def format_phone(cls, value) -> str:
-        return format_phone(value)
+        return format_phone_number(value)
 
     @field_validator("CONTACT_ADX", "CONTACT", "OWNER")
     def remove_comma(cls, value):
