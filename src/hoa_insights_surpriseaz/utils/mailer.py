@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-email_reciever: list[str] = json.loads(os.environ["EMAIL_RECIPIENTS"])
+email_receiver: list[str] = json.loads(os.environ["EMAIL_RECIPIENTS"])
 email_sender: str = os.environ["EMAIL_FROM"]
 email_server: str = os.environ["EMAIL_HOST"]
 email_user: str = os.environ["EMAIL_USER"]
@@ -29,7 +29,7 @@ def send_mail(subject: str, attachment_path: str | None = None) -> None:
     msg: MIMEMultipart = MIMEMultipart("alternative")
     msg["Subject"] = f"{subject}"
     msg["From"] = email_sender
-    msg["To"] = email_reciever[0]
+    msg["To"] = email_receiver[0]
 
     if attachment_path:
         html_attachments: str = """\
@@ -73,7 +73,7 @@ def send_mail(subject: str, attachment_path: str | None = None) -> None:
     # WORKS WITH NO AUTH ON 25
     with smtplib.SMTP(email_server, 25) as server:
         try:
-            server.sendmail(email_sender, email_reciever, msg.as_string())
+            server.sendmail(email_sender, email_receiver, msg.as_string())
 
         except smtplib.SMTPException:
             logger.exception("email not sent")
@@ -98,7 +98,7 @@ def send_mail(subject: str, attachment_path: str | None = None) -> None:
     #         except smtplib.SMTPAuthenticationError as login_err:
     #             logger.error(f"\t{login_err}")
 
-    #         server.sendmail(email_sender, email_reciever, msg.as_string())
+    #         server.sendmail(email_sender, email_receiver, msg.as_string())
     #         logger.info("\temail sent")
 
     # except smtplib.SMTPException as smtp_err:
