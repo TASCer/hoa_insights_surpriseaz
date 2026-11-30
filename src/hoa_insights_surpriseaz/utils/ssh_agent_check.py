@@ -2,8 +2,6 @@ import logging
 import os
 from logging import Logger
 
-# from venv import logger
-
 logger: Logger = logging.getLogger(__name__)
 
 
