@@ -4,63 +4,117 @@ from logging import Logger
 from sqlalchemy import Engine, exc, text
 
 from hoa_insights_surpriseaz.database.config import (
+    MANAGEMENT_TABLE,
     OWNERS_TABLE,
     PROD_LOCAL_DB_USER,
+    RENTALS_TABLE,
+    TRG_AFTER_RENTAL_REMOVED,
+    TRG_AFTER_RENTAL_UNREGISTERED,
+    TRG_AFTER_SALE_UPDATE,
+    TRG_AFTER_MANAGEMENT_UPDATE,
+    TRG_AFTER_OWNER_UPDATE
 )
 
 logger: Logger = logging.getLogger(__name__)
 
 
-def all(engine: Engine) -> bool:
-    """
-    Function creates all triggers for the local database.
 
-    :param engine: database engine
-    :return: True if all triggers created
-    """
-    with engine.connect() as conn, conn.begin():
+def owners_table_triggers(db) -> bool:
+    with db.connect() as conn, conn.begin():
         try:
-            conn.execute(text("DROP TRIGGER IF EXISTS after_sale_update"))
-            trig_sales: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `after_sale_update`
-                            AFTER UPDATE ON `{OWNERS_TABLE}`
-                            FOR EACH ROW BEGIN
-                            IF OLD.SALE_DATE <> new.SALE_DATE THEN
-                                INSERT IGNORE into historical_sales(apn,sale_date, sale_price, ts)
-                                VALUES(OLD.APN,OLD.SALE_DATE, OLD.SALE_PRICE, CURRENT_TIME(6))
-                                ON DUPLICATE KEY UPDATE SALE_DATE=OLD.SALE_DATE;
-                            END IF;
-                        END"""
+            conn.execute(text(f"DROP TRIGGER IF EXISTS {TRG_AFTER_SALE_UPDATE}"))
+            trig_sales: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `{TRG_AFTER_SALE_UPDATE}`
+                    AFTER UPDATE ON `{OWNERS_TABLE}`
+                    FOR EACH ROW BEGIN
+                    IF OLD.SALE_DATE <> new.SALE_DATE THEN
+                        INSERT IGNORE into historical_sales(apn,sale_date, sale_price, ts)
+                        VALUES(OLD.APN,OLD.SALE_DATE, OLD.SALE_PRICE, CURRENT_TIME(6))
+                        ON DUPLICATE KEY UPDATE SALE_DATE=OLD.SALE_DATE;
+                    END IF;
+                END"""
 
             conn.execute(text(trig_sales))
             logger.info("\t\t'AFTER_SALE_UPDATE' created")
 
             conn.execute(text("DROP TRIGGER IF EXISTS after_owner_update"))
-            trig_owner: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `after_owner_update`
-                        AFTER UPDATE ON `owners`
-                        FOR EACH ROW BEGIN
-                            IF OLD.OWNER <> new.OWNER THEN
-                                INSERT IGNORE into historical_owners(apn,owner,deed_date,deed_type, ts)
-                                VALUES(OLD.APN,OLD.OWNER,OLD.DEED_DATE,OLD.DEED_TYPE, current_timestamp(6))
-                                ON DUPLICATE KEY UPDATE DEED_DATE=OLD.DEED_DATE;
-                            END IF;
-
-                            IF OLD.RENTAL = 1 and new.RENTAL = 0 THEN
-                                delete from rentals
-                                where OLD.APN = APN;
-
-                            END IF;
-                    END"""
+            trig_owner: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `{TRG_AFTER_OWNER_UPDATE}`
+                    AFTER UPDATE ON `{OWNERS_TABLE}`
+                    FOR EACH ROW BEGIN
+                    IF OLD.OWNER <> new.OWNER THEN
+                        INSERT IGNORE into historical_owners(apn,owner,deed_date,deed_type, ts)
+                        VALUES(OLD.APN,OLD.OWNER,OLD.DEED_DATE,OLD.DEED_TYPE, current_timestamp(6))
+                        ON DUPLICATE KEY UPDATE DEED_DATE=OLD.DEED_DATE;
+                    END IF;
+                END"""
 
             conn.execute(text(trig_owner))
             logger.info("\t\t'AFTER_OWNER_UPDATE' created")
 
+            conn.execute(text("DROP TRIGGER IF EXISTS after_rental_unregistered"))
+            trig_unrregistered: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `{TRG_AFTER_RENTAL_UNREGISTERED}`
+                    AFTER UPDATE ON `{OWNERS_TABLE}`
+                    FOR EACH ROW BEGIN
+                    IF OLD.RENTAL = true and NEW.RENTAL = false THEN
+                        delete from rentals where APN = OLD.APN
+                        ;
+
+                    END IF;
+                END"""
+
+            conn.execute(text(trig_unrregistered))
+            logger.info(f"\t\t'{TRG_AFTER_RENTAL_UNREGISTERED.capitalize()}' created")
+
         except exc.ProgrammingError as e:
             logger.critical(str(e))
 
+    return True
+
+
+def rentals_table_triggers(db):
+    with db.connect() as conn, conn.begin():
+        try:
+            conn.execute(text("DROP TRIGGER IF EXISTS after_rental_removal"))
+            trig_rental_removed: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `{TRG_AFTER_RENTAL_REMOVED}`
+                    AFTER DELETE ON `{RENTALS_TABLE}`
+                    FOR EACH ROW BEGIN
+                        INSERT IGNORE into historical_registered_rentals(APN,OWNER,OWNER_TYPE,CONTACT,CONTACT_ADX,CONTACT_PH,ts)
+                        VALUES(OLD.APN,OLD.OWNER,OLD.OWNER_TYPE,OLD.CONTACT,OLD.CONTACT_ADX,OLD.CONTACT_PH,CURRENT_TIME(6))
+                        ON DUPLICATE KEY UPDATE OWNER=OLD.OWNER, CONTACT=OLD.CONTACT
+                        ;
+                    END"""
+
+            conn.execute(text(trig_rental_removed))
+            logger.info(f"\t\t'{TRG_AFTER_RENTAL_REMOVED.capitalize()} created")
+
+            # ISSUE UPDATES on rental contacts !!!!
+            # conn.execute(text("DROP TRIGGER IF EXISTS after_rental_contact_update"))
+            # trig_rental_contact: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `after_rental_contact_update`
+            #         AFTER UPDATE ON `{RENTALS_TABLE}`
+            #         FOR EACH ROW BEGIN
+            #             IF OLD.CONTACT <> NEW.CONTACT
+            #                 INSERT IGNORE into historical_rental_contacts(APN,CONTACT,CONTACT_ADX,CONTACT_PH,ts)
+            #                 VALUES(OLD.APN,OLD.CONTACT,OLD.CONTACT_ADX,OLD.CONTACT_PH,CURRENT_TIME(6))
+            #                 ON DUPLICATE KEY UPDATE CONTACT=OLD.CONTACT
+            #                 ;
+            #             END IF;
+            #         END"""
+            #
+            # conn.execute(text(trig_rental_contact))
+            # logger.info("\t\t'AFTER_RENTAL_CONTACT_UPDATE' created")
+
+        except exc.ProgrammingError as e:
+            logger.critical(str(e))
+            return False
+
+    return True
+
+
+def management_table_triggers(db):
+    with db.connect() as conn, conn.begin():
         try:
             conn.execute(text("DROP TRIGGER IF EXISTS after_management_update"))
-            trig_management: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `after_management_update`
-                            AFTER UPDATE ON `community_managers`
+            trig_management: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `{TRG_AFTER_MANAGEMENT_UPDATE}`
+                            AFTER UPDATE ON `{MANAGEMENT_TABLE}`
                             FOR EACH ROW BEGIN
                             IF OLD.MANAGER <> new.MANAGER THEN
                                 INSERT IGNORE into historical_managers(COMMUNITY,BOARD_SITUS,BOARD_CITY,MANAGER,CONTACT_ADX,CONTACT_PH,ts)
@@ -70,11 +124,32 @@ def all(engine: Engine) -> bool:
                         END"""
 
             conn.execute(text(trig_management))
-            logger.info("\t\t'AFTER_MANAGEMENT_UPDATE' created")
-
-            return True
+            logger.info(f"\t'{TRG_AFTER_MANAGEMENT_UPDATE}' created")
 
         except exc.ProgrammingError as e:
             logger.critical(str(e))
-
             return False
+
+    return True
+
+
+def all_triggers(engine: Engine) -> bool:
+    """
+    Function creates all triggers for the local database.
+
+    :param engine: database engine
+    :return: True if all triggers created
+    """
+    created_owners_triggers = owners_table_triggers(engine)
+    created_rentals_triggers = rentals_table_triggers(engine)
+    created_management_triggers = management_table_triggers(engine)
+
+    return bool(
+        all(
+            (
+                created_owners_triggers,
+                created_rentals_triggers,
+                created_management_triggers,
+            )
+        )
+    )
