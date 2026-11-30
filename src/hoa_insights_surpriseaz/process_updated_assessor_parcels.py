@@ -12,7 +12,7 @@ logger: Logger = logging.getLogger(__name__)
 
 def merge_save_changes(
     updated_parcels: Path, finances: Path
-) -> tuple[DataFrame, DataFrame, int, int]:
+) -> tuple[DataFrame, DataFrame, int, int, list[str]]:
     """
     Function merges old and new data from parcel changes after API data fetches. Saves changes to file
 
@@ -21,7 +21,9 @@ def merge_save_changes(
     :return: owner changes, finance changes, owner change count, sale change count
     """
     logger.info("Started: Processing Updated Parcels")
-    new_owners, old_owners, new_sales, old_sales = get_updated_parcel_data.all_updates()
+    new_owners, old_owners, new_sales, old_sales, old_rentals = (
+        get_updated_parcel_data.all_updates()
+    )
     old_owners_change_count: int = len(old_owners)
     new_owners_change_count = len(new_owners)
     old_sales_change_count: int = len(old_sales)
@@ -33,12 +35,12 @@ def merge_save_changes(
         and old_sales_change_count == new_sales_change_count
     ):
         logger.info(
-            f"Sales:{new_sales_change_count} and Owners: {new_owners_change_count} change counts match with old count"
+            f"Sales:{new_sales_change_count} and Owners:{new_owners_change_count} change counts match old count"
         )
 
     else:
         logger.warning(
-            "Sales and Owners change counts no do not match! Check logs, OWNERS table triggers"
+            f"Sales:{new_sales_change_count} and Owners:{new_owners_change_count} change counts DO NOT MATCH! Check table/trigger"
         )
 
     if old_owners_change_count >= 1 or old_sales_change_count >= 1:
@@ -46,7 +48,7 @@ def merge_save_changes(
             finances=finances
         )
     else:
-        return DataFrame(), DataFrame(), 0, 0
+        return DataFrame(), DataFrame(), 0, 0, []
 
     old_owners_df = DataFrame(old_owners).set_index("APN")
     new_owners_df = DataFrame(new_owners).set_index("APN")
@@ -69,9 +71,13 @@ def merge_save_changes(
 
     parcel_changes_df.to_csv(path_or_buf=f"{updated_parcels / logger_date()}.csv")
 
+    if old_rentals:
+        print(f"{len(old_rentals)=}")
+
     return (
         parcel_changes_df,
         community_avg_sale,
         old_owners_change_count,
         old_sales_change_count,
+        old_rentals,
     )
