@@ -7,19 +7,20 @@ from typing import Any
 from dotenv import load_dotenv
 from sqlalchemy import Engine, Update, create_engine, exc, update
 from sqlalchemy.orm import Session
+
+from hoa_insights_surpriseaz.config import (
+    MANAGEMENT_CSV_FILE,
+    MANAGEMENT_CSV_LOCATION,
+)
 from hoa_insights_surpriseaz.database.config import (
-    PROD_LOCAL_DB_URI,
     MANAGEMENT_TABLE,
+    PROD_LOCAL_DB_URI,
     PROD_REMOTE_DB_URI,
 )
 from hoa_insights_surpriseaz.database.models_local import (
     CommunityManagement as MODEL_CM,
 )
 from hoa_insights_surpriseaz.schemas import CommunityManagement as SCHEMA_CM
-from hoa_insights_surpriseaz.config import (
-    MANAGEMENT_CSV_FILE,
-    MANAGEMENT_CSV_LOCATION,
-)
 
 load_dotenv()
 
@@ -50,7 +51,7 @@ def update_local_table(community_managers: list) -> None:
     """
     Function updates the local community_managers table with data from the monthly PDF download.
 
-    :param community_managers: management
+    :param community_managers: list of managers
     """
     logger.info(f"updating local table: {MANAGEMENT_TABLE}")
     local_engine: Engine = create_engine(
@@ -101,7 +102,7 @@ def update_remote_table(community_managers: list) -> None:
     """
     Function updates the remote community_managers table with data from the monthly pdf download.
 
-    :param file: management csv
+    :param community_managers: list of managers
     """
     logger.info(f"updating remote table: {MANAGEMENT_TABLE}")
 
