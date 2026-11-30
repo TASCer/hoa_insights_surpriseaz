@@ -7,17 +7,17 @@ from dateutil.parser import ParserError, parse
 
 def logger_date() -> str:
     """
-    Function retrieves today datetime date object and formats for logger file.
+    Function retrieves today datetime date object and formats for log file name.
 
     Returns:
         str: today's date
 
     Example:
-        datetime.date(2025, 1, 25) -> '01-25-26'
+        datetime.date(2025, 1, 25) -> '01-25-26' -? '01-25-26.log'
     """
-    todays_date: str = get_now().strftime("%D").replace("/", "-")
+    today_date: str = get_now().strftime("%D").replace("/", "-")
 
-    return todays_date
+    return today_date
 
 
 def get_now() -> datetime:
@@ -65,18 +65,18 @@ def first_tuesday_of_month() -> bool:
     return is_today_first_tuesday
 
 
-def api_date(date: str | None) -> date:
+def api_date(consumed_date: str | None) -> date:
     """
     Function parses date field from API fetch result.
 
     Args:
-        date (str): date from API response
+        consumed_date (str): date from API response
 
     Returns:
         datetime: parsed date or "1901-01-01"
     """
     try:
-        date_parsed: dt.date = parse(date).date()
+        date_parsed: dt.date = parse(consumed_date).date()
 
     except (TypeError, ParserError):
         date_parsed: dt.date = parse("1901-01-01").date()
