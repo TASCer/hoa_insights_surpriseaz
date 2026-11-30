@@ -1,22 +1,20 @@
 import logging
 from logging import Logger
 
-from sqlalchemy import Engine, exc, text
-
 from hoa_insights_surpriseaz.database.config import (
     MANAGEMENT_TABLE,
     OWNERS_TABLE,
     PROD_LOCAL_DB_USER,
     RENTALS_TABLE,
-    TRG_AFTER_RENTAL_REMOVED,
+    TRG_AFTER_MANAGEMENT_UPDATE,
+    TRG_AFTER_OWNER_UPDATE,
+    TRG_AFTER_RENTAL_REMOVAL,
     TRG_AFTER_RENTAL_UNREGISTERED,
     TRG_AFTER_SALE_UPDATE,
-    TRG_AFTER_MANAGEMENT_UPDATE,
-    TRG_AFTER_OWNER_UPDATE
 )
+from sqlalchemy import Engine, exc, text
 
 logger: Logger = logging.getLogger(__name__)
-
 
 
 def owners_table_triggers(db) -> bool:
@@ -34,9 +32,9 @@ def owners_table_triggers(db) -> bool:
                 END"""
 
             conn.execute(text(trig_sales))
-            logger.info("\t\t'AFTER_SALE_UPDATE' created")
+            logger.info(f"\t\t'{TRG_AFTER_SALE_UPDATE}' created")
 
-            conn.execute(text("DROP TRIGGER IF EXISTS after_owner_update"))
+            conn.execute(text(f"DROP TRIGGER IF EXISTS {TRG_AFTER_OWNER_UPDATE}"))
             trig_owner: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `{TRG_AFTER_OWNER_UPDATE}`
                     AFTER UPDATE ON `{OWNERS_TABLE}`
                     FOR EACH ROW BEGIN
@@ -48,9 +46,11 @@ def owners_table_triggers(db) -> bool:
                 END"""
 
             conn.execute(text(trig_owner))
-            logger.info("\t\t'AFTER_OWNER_UPDATE' created")
+            logger.info(f"\t\t'{TRG_AFTER_OWNER_UPDATE}' created")
 
-            conn.execute(text("DROP TRIGGER IF EXISTS after_rental_unregistered"))
+            conn.execute(
+                text(f"DROP TRIGGER IF EXISTS {TRG_AFTER_RENTAL_UNREGISTERED}")
+            )
             trig_unrregistered: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `{TRG_AFTER_RENTAL_UNREGISTERED}`
                     AFTER UPDATE ON `{OWNERS_TABLE}`
                     FOR EACH ROW BEGIN
@@ -62,7 +62,7 @@ def owners_table_triggers(db) -> bool:
                 END"""
 
             conn.execute(text(trig_unrregistered))
-            logger.info(f"\t\t'{TRG_AFTER_RENTAL_UNREGISTERED.capitalize()}' created")
+            logger.info(f"\t\t'{TRG_AFTER_RENTAL_UNREGISTERED}' created")
 
         except exc.ProgrammingError as e:
             logger.critical(str(e))
@@ -73,8 +73,8 @@ def owners_table_triggers(db) -> bool:
 def rentals_table_triggers(db):
     with db.connect() as conn, conn.begin():
         try:
-            conn.execute(text("DROP TRIGGER IF EXISTS after_rental_removal"))
-            trig_rental_removed: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `{TRG_AFTER_RENTAL_REMOVED}`
+            conn.execute(text(f"DROP TRIGGER IF EXISTS {TRG_AFTER_RENTAL_REMOVAL}"))
+            trig_rental_removed: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `{TRG_AFTER_RENTAL_REMOVAL}`
                     AFTER DELETE ON `{RENTALS_TABLE}`
                     FOR EACH ROW BEGIN
                         INSERT IGNORE into historical_registered_rentals(APN,OWNER,OWNER_TYPE,CONTACT,CONTACT_ADX,CONTACT_PH,ts)
@@ -84,7 +84,7 @@ def rentals_table_triggers(db):
                     END"""
 
             conn.execute(text(trig_rental_removed))
-            logger.info(f"\t\t'{TRG_AFTER_RENTAL_REMOVED.capitalize()} created")
+            logger.info(f"\t\t'{TRG_AFTER_RENTAL_REMOVAL}' created")
 
             # ISSUE UPDATES on rental contacts !!!!
             # conn.execute(text("DROP TRIGGER IF EXISTS after_rental_contact_update"))
@@ -112,7 +112,7 @@ def rentals_table_triggers(db):
 def management_table_triggers(db):
     with db.connect() as conn, conn.begin():
         try:
-            conn.execute(text("DROP TRIGGER IF EXISTS after_management_update"))
+            conn.execute(text(f"DROP TRIGGER IF EXISTS {TRG_AFTER_MANAGEMENT_UPDATE}"))
             trig_management: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `{TRG_AFTER_MANAGEMENT_UPDATE}`
                             AFTER UPDATE ON `{MANAGEMENT_TABLE}`
                             FOR EACH ROW BEGIN
