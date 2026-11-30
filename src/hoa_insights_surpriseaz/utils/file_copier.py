@@ -34,6 +34,7 @@ def linux_server(
     :param webserver_fqdn: webserver full dns name
     :param client_system: client OS
     """
+    logger.info(f"copying {source.name}->{destination.name} {secure_copy_needed=}")
     if not secure_copy_needed:
         try:
             result = subprocess.run(["cp", f"{source}", f"{destination}"], check=True)
