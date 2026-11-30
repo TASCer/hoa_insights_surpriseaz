@@ -19,12 +19,12 @@ def format_apn(apn: str) -> str:
     return apn
 
 
-def format_phone(num: str) -> str:
+def format_phone_number(consumed_phone_num: str) -> str:
     """
-    Function formats phone number field reponse from API.
+    Function formats phone number field response from API.
 
     Args:
-        num (str):
+        consumed_phone_num (str):
 
     Returns:
         formatted str:
@@ -33,20 +33,20 @@ def format_phone(num: str) -> str:
         "1234567890" -> "(123) 456-7890"
         "" -> "(999) 999-9999"
     """
-    if num == "~~~~~~~~~~" or num is None:
+    if consumed_phone_num == "~~~~~~~~~~" or consumed_phone_num is None:
         num: str = "9999999999"
 
-    num: str = re.sub(r"(\d{3})(\d{3})(\d{4})", r"(\1) \2-\3", num)
+    num: str = re.sub(r"(\d{3})(\d{3})(\d{4})", r"(\1) \2-\3", consumed_phone_num)
 
     return num
 
 
-def format_price(price: int) -> str:
+def format_price(consumed_price: int) -> str:
     """
     Function formats integer sales prices for reports.
 
     Args:
-        price (int):
+        consumed_price (int):
 
     Returns:
         str: formatted str
@@ -54,5 +54,5 @@ def format_price(price: int) -> str:
     Example:
         534650 -> $534,650
     """
-    price = int(price)
+    price = int(consumed_price)
     return f"${price:,}"
