@@ -1,13 +1,10 @@
 import logging
-import sys
 from logging import Logger
 from pathlib import Path
 
-import tabula
 from pandas import DataFrame, read_csv
 
 logger: Logger = logging.getLogger(__name__)
-
 
 ORIGINAL_PDF_COLUMN_COUNT = 7
 NEW_FILE_HEADER: list = [
@@ -20,14 +17,23 @@ NEW_FILE_HEADER: list = [
 ]
 
 
-def parse_csv(file: Path) -> Path:
+def save_management(data: DataFrame, location: Path):
+    """
+    Function saves the file to location given
+
+    :param data: Dataframe from the new management file downloaded
+    :param location: Path where to save the file
+    """
+    data.to_csv(location)
+
+
+def parse_file(file: Path) -> None:
     """
     Function parses, formats, and cleans file.
 
     :param file: management csv file (converted from downloaded PDF)
-    :return: parsed converted CSV file
     """
-    logger.info(f"Parsing csv file: {file.name}")
+    logger.info(f"Parsing CSV file: {file.name}")
 
     try:
         managers: DataFrame = read_csv(file, header=0)
@@ -93,33 +99,6 @@ def parse_csv(file: Path) -> Path:
     managers["MANAGEMENT"] = managers["MANAGEMENT"].str.replace(",", "")
     managers.drop(managers.columns[[1]], axis=1, inplace=True)
 
-    managers.to_csv(file)
-
     logger.info("Parsing csv complete")
 
-    return file
-
-
-def pdf_to_csv(pdf_file: Path, csv_file: Path) -> Path:
-    """
-    Function converts the downloaded PDF document's table data to a csv file.
-
-    :param pdf_file: downloaded PDF file
-    :param csv_file: csv file from PDF conversion
-    :return: converted csv_file
-    """
-    logger.info(f"Converting: {pdf_file.name} -> {csv_file.name}")
-    try:
-        tabula.convert_into(
-            str(pdf_file), str(csv_file), output_format="csv", pages="all"
-        )
-
-    except FileNotFoundError as fnf_error:
-        logger.error(fnf_error)
-        sys.exit()
-
-    logger.info("Conversion Complete")
-
-    parsed_csv: Path = parse_csv(csv_file)
-
-    return parsed_csv
+    save_management(managers, file)
