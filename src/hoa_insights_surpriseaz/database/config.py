@@ -23,6 +23,12 @@ VIEW_CLASSED_RENTALS: str = "classed_rentals"
 VIEW_RENTAL_CONTACTS: str = "rental_contacts"
 VIEW_COMMUNITY_SALES: str = "community_sales"
 VIEW_PARCEL_OWNER_HISTORY = "parcel_historical_ownership"
+# DATABASE TRIGGERS
+TRG_AFTER_SALE_UPDATE = "after_sale_update"
+TRG_AFTER_RENTAL_UNREGISTERED = "after_rental_unregistered"
+TRG_AFTER_RENTAL_REMOVAL = "after_rental_removal"
+TRG_AFTER_MANAGEMENT_UPDATE = "after_rental_contact_update"
+TRG_AFTER_OWNER_UPDATE = "after_owner_update"
 # DATABASE PROCEDURES
 PROC_UPDATE_COMMUNITIES: str = "update_communities"
 # DATABASE TABLES
