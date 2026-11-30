@@ -1,4 +1,3 @@
-# pdfkit alternative python
 import logging
 from logging import Logger
 from pathlib import Path
@@ -14,17 +13,17 @@ from hoa_insights_surpriseaz.utils.number_formatter import format_price
 logger: Logger = logging.getLogger(__name__)
 
 
-def parcel_changes(
+def owners_report(
     parcel_updates: DataFrame, html_parcel_changes: Path, pdf_parcel_changes: Path
 ) -> Path:
     """
-    Function creates a parcel change report from recent parcel updates.
+    Function creates PDF and HTML reports showing recent changes
 
-    :param parcel_updates: changed parcels
-    :param html_parcel_changes: HTML file location
-    :param pdf_parcel_changes: PDF file location
+    :param parcel_updates: changed parcel data
+    :param html_parcel_changes: HTML report file location
+    :param pdf_parcel_changes: PDF report file location
 
-    :return:  HTML file location
+    :return:  HTML report file location
     """
     logger.info("\t\tcreating parcel change report....")
     logging.getLogger("fontTools").setLevel(logging.WARNING)
@@ -86,14 +85,16 @@ def parcel_changes(
         pdf_parcel_changes / "recent_changes.pdf"
     )
 
+    logger.info("\t\tcreated parcel change report.")
+
     return Path(html_parcel_changes / "recent_changes.html")
 
 
-def ytd_community_sales(
+def sales_report(
     community_avg_prices: DataFrame, html_file: Path, pdf_file: Path
 ) -> Path:
     """
-    Function creates financial report(s).
+    Function creates PDF and HTNL financial report(s).
 
     :param community_avg_prices: grouped dataframe
     :param html_file: HTML file output location
@@ -116,5 +117,6 @@ def ytd_community_sales(
     HTML(filename=f"{html_file}/community_ytd_sales_avg.html").write_pdf(
         pdf_file / "community_ytd_sales_avg.pdf"
     )
+    logger.info("created community sales report.")
 
     return Path(html_file / "community_ytd_sales_avg.html")
