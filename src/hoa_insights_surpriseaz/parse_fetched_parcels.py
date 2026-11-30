@@ -11,14 +11,15 @@ logger: Logger = logging.getLogger(__name__)
 
 def owners_data(api_data: Sequence[dict]) -> tuple[list[Owners], list[Rentals]]:
     """
-    Function parses consumed OWNER and RENTAL data from county API.
+    Function parses consumed OWNER and Rental (if registered) data from county API.
 
-    NOTE: A rental's owner, name, address, and phone number are ALWAYS returned by API. Function tries agent or business contacts first.
+    NOTE: A rental owner will  ALWAYS have s rental's: 'owner', 'name', 'address', and 'phone number' returned by API.
+    **Function tries agent or business contacts first**
 
     :param api_data: API response dicts
     :return: lists of Rentals and Owners instances
     """
-    logger.info(f"\tStarted parsing: {Rentals.__name__}")
+    logger.info(f"\tStarted parsing: {Rentals.__name__}, {Owners.__name__} API data")
     parsed_rental_instances: list[Rentals] = []
     parsed_owner_instances: list[Owners] = []
     for data in api_data:
@@ -78,6 +79,6 @@ def owners_data(api_data: Sequence[dict]) -> tuple[list[Owners], list[Rentals]]:
             )
             parsed_rental_instances.append(rental_instance)
 
-    logger.info(f"\tCompleted parsing: {Rentals.__name__}, {Owners.__name__}")
+    logger.info(f"\tCompleted parsing: {Rentals.__name__}, {Owners.__name__} API data")
 
     return parsed_owner_instances, parsed_rental_instances
