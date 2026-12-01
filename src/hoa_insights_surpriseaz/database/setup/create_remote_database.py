@@ -1,9 +1,10 @@
 import logging
 from logging import Logger
 
-from hoa_insights_surpriseaz.database import models_remote
 from sqlalchemy import Engine, exc
 from sqlalchemy_utils import create_database, database_exists
+
+from hoa_insights_surpriseaz.database import models_remote
 
 logger: Logger = logging.getLogger(__name__)
 

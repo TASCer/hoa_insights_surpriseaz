@@ -3,6 +3,10 @@ import logging
 from logging import Logger
 from pathlib import Path
 
+from sqlalchemy import Result, exc, select
+from sqlalchemy.orm import Session
+from sqlalchemy.sql import func
+
 from hoa_insights_surpriseaz import process_fetched_community_management
 from hoa_insights_surpriseaz.config import PDF_REPORT_CHANGES
 from hoa_insights_surpriseaz.database import models_local
@@ -12,10 +16,6 @@ from hoa_insights_surpriseaz.database.update_community_management import (
 )
 from hoa_insights_surpriseaz.fetch_community_management import download
 from hoa_insights_surpriseaz.schemas import Community, CommunityManagement, Parcels
-
-from sqlalchemy import Result, exc, select
-from sqlalchemy.orm import Session
-from sqlalchemy.sql import func
 
 logger: Logger = logging.getLogger(__name__)
 
