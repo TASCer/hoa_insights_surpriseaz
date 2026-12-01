@@ -25,6 +25,7 @@ def average_sale_prices(finances: Path) -> DataFrame:
 
     except (exc.SQLAlchemyError, exc.OperationalError, exc.ProgrammingError) as e:
         logger.critical(e)
+        return DataFrame()
 
     with engine.connect() as conn, conn.begin():
         q_ytd_sales = """SELECT * FROM community_sales;"""
