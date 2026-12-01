@@ -8,12 +8,11 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from hoa_insights_surpriseaz import (
-    convert_community_management,
     create_reports,
     fetch_assessor_parcels,
-    fetch_community_management,
     parse_fetched_parcels,
-    process_updated_parcels,
+    process_fetched_community_management,
+    process_updated_assessor_parcels,
 )
 from hoa_insights_surpriseaz.config import (
     CSV_FINANCIAL,
@@ -32,7 +31,6 @@ from hoa_insights_surpriseaz.database import (
 from hoa_insights_surpriseaz.database.config import DB_INIT_LOG
 from hoa_insights_surpriseaz.utils import (
     date_parser,
-    delete_files,
     file_copier,
     mailer,
 )
@@ -87,34 +85,6 @@ def database_setup_check(logfile_name: Path) -> bool:
         return False
 
 
-def community_management_update() -> Path:
-    """
-    Function controls the downloading, renaming, and parsing of downloaded HOA management PDF file.
-
-    :return: location of parsed HOA management csv file
-    """
-    fetch_community_management.download()
-
-    convert_community_management.pdf_to_csv(
-        PDF_REPORT_CHANGES.parent / "HOA Contact List.pdf",
-        PROJECT_ROOT
-        / "database"
-        / "setup"
-        / "seed_data"
-        / "surpriseaz-hoa-management.csv",
-    )
-
-    delete_files.delete(PDF_REPORT_CHANGES.parent / "HOA Contact List.pdf")
-
-    return (
-        PROJECT_ROOT
-        / "database"
-        / "setup"
-        / "seed_data"
-        / "surpriseaz-hoa-management.csv"
-    )
-
-
 def main() -> None:
     """
     Function controls the application.
@@ -133,14 +103,18 @@ def main() -> None:
     else:
         logger.warning("NO REGISTERED RENTAL PROPERTIES FOUND")
 
-    owner_changes, sale_changes, owner_change_count, sale_change_count = (
-        process_updated_parcels.insights(
-            updated_parcels=CSV_UPDATED_PARCELS, finances=CSV_FINANCIAL
-        )
+    (
+        owner_changes,
+        sale_changes,
+        owner_change_count,
+        sale_change_count,
+        _rental_changes,
+    ) = process_updated_assessor_parcels.merge_save_changes(
+        updated_parcels=CSV_UPDATED_PARCELS, finances=CSV_FINANCIAL
     )
 
     if not owner_changes.empty:
-        html_owner_report_file: Path = create_reports.parcel_changes(
+        html_owner_report_file: Path = create_reports.owners_report(
             owner_changes, HTML_REPORT_CHANGES, PDF_REPORT_CHANGES
         )
         if html_owner_report_file.exists():
@@ -150,7 +124,7 @@ def main() -> None:
         update_remote_database.rental_tables()
 
     if not sale_changes.empty:
-        html_financial_report_file: Path = create_reports.ytd_community_sales(
+        html_financial_report_file: Path = create_reports.sales_report(
             community_avg_prices=sale_changes,
             html_file=HTML_REPORT_FINANCIAL,
             pdf_file=PDF_REPORT_FINANCIAL,
@@ -173,15 +147,15 @@ def main() -> None:
 if __name__ == "__main__":
     """
     Checks if database has been setup.
-    Checks if today is the first Tuesday of this month, if so, runs management update.
-    Launches app
+    Checks if today is the first Tuesday of this month; if so, update community management.
+    Launches app or exits
     """
     if database_setup_check(DB_INIT_LOG):
         if date_parser.first_tuesday_of_month():
-            logger.info("COMMUNITY MANAGEMENT UPDATE STARTED")
-            parsed_management_csv: Path = community_management_update()
-            update_community_management.update_managers(parsed_management_csv)
-            logger.info("COMMUNITY MANAGEMENT UPDATED")
+            logger.info("MONTHLY COMMUNITY MANAGEMENT UPDATE STARTED")
+            process_fetched_community_management.get_latest()
+            update_community_management.update_managers()
+            logger.info("MONTHLY COMMUNITY MANAGEMENT UPDATE COMPLETED")
         main()
     else:
         sys.exit()
