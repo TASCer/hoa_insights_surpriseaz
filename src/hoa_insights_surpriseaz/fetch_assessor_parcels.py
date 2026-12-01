@@ -24,12 +24,16 @@ logger: Logger = logging.getLogger(__name__)
 
 API_HEADER: dict[str, str] = {os.environ["API_HEADER_TYPE"]: os.environ["API_KEY"]}
 
+too_many_requests = 0
+api_fetch_retries = 0
+api_server_issues = 0
+
 
 def get_parcel_apns() -> list[str]:
     """
     Function retrieves the Accessor Parcel Number (APN) of all parcels from database table: parcels.
 
-    :return: list of all APNs.
+    :return: list of all APNs used in URL for accessor site.
 
     Example:
         APN = ["509-11-444", "509-11-445"]
@@ -57,9 +61,12 @@ def parcels_api() -> Sequence[dict]:
     """
     APNS: list[str] = get_parcel_apns()
     if APNS:
-        logger.info("Fetching parcel data from Assessor API.... ")
-        consumed_parcel_data: Sequence[object] = asyncio.run(async_main(APNS))
-        logger.info("Fetched parcel data from Assessor API")
+        logger.info(f"FETCHING: {len(APNS)} parcels from Assessor API.... ")
+        consumed_parcel_data: Sequence[dict] = asyncio.run(async_main(APNS))
+        logger.info(f"FETCHED: {len(APNS)} parcels from Assessor API")
+        logger.info(f"\t{too_many_requests=}")
+        logger.info(f"\t{api_server_issues=}")
+        logger.info(f"\t{api_fetch_retries=}")
 
         return consumed_parcel_data
     else:
@@ -79,23 +86,33 @@ async def get_parcel_details(client: RetryClient, sem: Semaphore, url: str) -> d
 
     :return: parcel API data as dict
     """
+    global too_many_requests, api_fetch_retries, api_server_issues
+
     try:
         async with sem, client.get(url) as resp:
             parcel_details: dict = await resp.json()
 
             return parcel_details
 
-    except aiohttp.ClientResponseError as e:
-        print("sleeping")
+    except aiohttp.ClientResponseError as resp_err:
+        resp_code = resp_err.status
+        if resp_code == 429:
+            too_many_requests += 1
+        elif resp_code >= 500:
+            api_server_issues += 1
+            print(resp_code)
         await asyncio.sleep(5)
-        logger.error(e)
-        print("AWAKE", e)
 
+    try:
+        api_fetch_retries += 1
         async with sem, client.get(url) as resp:
             parcel_details: dict = await resp.json()
-            logger.warning(f"{url} was retried")
 
-        return parcel_details
+    except aiohttp.ClientResponseError as resp_err2:
+        logger.error(resp_err2, url)
+        logger.info(f"{too_many_requests=} {api_server_issues=} {api_fetch_retries=}")
+
+    return parcel_details
 
 
 async def async_main(apns: list[str]) -> list[dict[Any, Any]]:
