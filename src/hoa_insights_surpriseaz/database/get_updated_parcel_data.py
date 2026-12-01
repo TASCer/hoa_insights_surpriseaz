@@ -15,6 +15,7 @@ from sqlalchemy import (
 from hoa_insights_surpriseaz.database.config import PROD_LOCAL_DB_URI
 from hoa_insights_surpriseaz.database.models_local import (
     HistoricalOwners,
+    HistoricalRegisteredRentals,
     HistoricalSales,
     Owner,
     Parcel,
@@ -26,7 +27,7 @@ load_dotenv()
 
 def all_updates(
     db_uri: str = f"{PROD_LOCAL_DB_URI}",
-) -> tuple[list[str], list[str], list[str], list[str]]:
+) -> tuple[list[str], list[str], list[str], list[str], list[str]]:
     """
     Function determines updates to parcels by querying historical_sales and historical_owners tables with a TS(timestamp) of today.
 
@@ -90,11 +91,19 @@ def all_updates(
 
             new_owners: list = [x for x in q_new_owners]
 
+            q_old_rentals: CursorResult = conn.execute(
+                statement=select(HistoricalRegisteredRentals)
+                # .join(target=Parcel, onclause=HistoricalSales.APN == Parcel.APN)
+                .where(HistoricalRegisteredRentals.TS >= get_now().date())
+            )
+            old_rentals: list = [x for x in q_old_rentals]
+            print(old_rentals)
+
         except exc.OperationalError:
             logger.exception("db issue")
             sys.exit()
 
-    return new_owners, old_owners, new_sales, old_sales
+    return new_owners, old_owners, new_sales, old_sales, old_rentals
 
 
 if __name__ == "__main__":
