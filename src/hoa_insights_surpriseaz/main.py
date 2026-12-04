@@ -1,7 +1,6 @@
 import logging
 import sys
 from _collections_abc import Sequence
-from enum import Enum
 from logging import Formatter, Logger
 from pathlib import Path
 
@@ -22,6 +21,7 @@ from hoa_insights_surpriseaz.config import (
     PDF_REPORT_CHANGES,
     PDF_REPORT_FINANCIAL,
     PROJECT_ROOT,
+    WebServer,
 )
 from hoa_insights_surpriseaz.database import (
     update_community_management,
@@ -49,15 +49,6 @@ formatter: Formatter = logging.Formatter(
 fh.setFormatter(formatter)
 root_logger.addHandler(fh)
 logger: Logger = logging.getLogger(__name__)
-
-
-class WebServer(Enum):
-    """An enumeration of constant web server paths."""
-
-    LINUX = Path("/var/www/html/hoa/reports/")
-    WINDOWS = Path(r"C:\inetpub\wwwroot\TASCSlocal\hoa\reports")
-    TESTING = Path(PROJECT_ROOT.parent.parent / "tests")
-
 
 WEB_SERVER = WebServer.LINUX
 
@@ -108,7 +99,7 @@ def main() -> None:
         sale_changes,
         owner_change_count,
         sale_change_count,
-        _rental_changes,
+        rental_changes,
     ) = process_updated_assessor_parcels.merge_save_changes(
         updated_parcels=CSV_UPDATED_PARCELS, finances=CSV_FINANCIAL
     )
@@ -134,6 +125,9 @@ def main() -> None:
                 to_copy=html_financial_report_file, webserver=WEB_SERVER
             )
         update_remote_database.financial_tables()
+
+    if rental_changes:
+        old_rentals_report = create_reports.unregistered_rentals()
 
     if owner_changes.empty and sale_changes.empty:
         logger.info("NO SALES AND OWNER CHANGES")

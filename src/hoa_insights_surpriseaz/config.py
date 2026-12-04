@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-
+from enum import Enum
 from dotenv import load_dotenv
 
 from hoa_insights_surpriseaz.utils import date_parser
@@ -42,3 +42,11 @@ PDF_NEW_DOWNLOADED_FILENAME = "HOAContactList.pdf"
 MANAGEMENT_PDF_URL: str = os.environ["HOA_MANAGEMENT_URL"]
 MANAGEMENT_PDF_XPATH = "/html/body/div[4]/div/div[2]/div[2]/div[3]/div/div/div[1]/div/div[2]/div[1]/div[2]/div/div/div/div/div[2]/div/div/div/div/div/div/div/div/div/div/div/div[2]/div/ul/li/a"
 MANAGEMENT_PDF_DOWNLOAD_LOCATION: Path = PROJECT_ROOT / "output" / "pdf"
+
+
+class WebServer(Enum):
+    """An enumeration of constant web server paths."""
+
+    LINUX = Path("/var/www/html/hoa/reports/")
+    WINDOWS = Path(r"C:\inetpub\wwwroot\TASCSlocal\hoa\reports")
+    TESTING = Path(PROJECT_ROOT.parent.parent / "tests")
