@@ -27,6 +27,7 @@ API_HEADER: dict[str, str] = {os.environ["API_HEADER_TYPE"]: os.environ["API_KEY
 too_many_requests = 0
 api_fetch_retries = 0
 api_server_issues = 0
+cloudflare_issues = 0
 
 
 def get_parcel_apns() -> list[str]:
@@ -86,7 +87,7 @@ async def get_parcel_details(client: RetryClient, sem: Semaphore, url: str) -> d
 
     :return: parcel API data as dict
     """
-    global too_many_requests, api_fetch_retries, api_server_issues
+    global too_many_requests, api_fetch_retries, api_server_issues, cloudflare_issues
 
     try:
         async with sem, client.get(url) as resp:
@@ -98,9 +99,11 @@ async def get_parcel_details(client: RetryClient, sem: Semaphore, url: str) -> d
         resp_code = resp_err.status
         if resp_code == 429:
             too_many_requests += 1
-        elif resp_code >= 500:
+        elif resp_code == 500:
             api_server_issues += 1
-            print(resp_code)
+        elif resp_code == 520:
+            cloudflare_issues += 1
+
         await asyncio.sleep(5)
 
     try:
