@@ -123,6 +123,12 @@ def sale_changes(
 
 
 def unregistered_rentals(data: list):
-    logger.info("creating unregistered_rentals report....")
+    logger.info("creating unregistered rentals report....")
+
     old_rentals = DataFrame(data)
-    print("OLD RENTALS", old_rentals)
+
+    unregistered_rentals_caption: str = f"RECENTLY UNREGISTERED RENTALS <br> PROCESSED: {get_now()}"
+    old_rentals_report_styled = old_rentals.style.set_table_styles(styles.rental_updates()).set_caption(unregistered_rentals_caption).hide(axis="index")
+
+    old_rentals_report_styled.to_html("./test.html")
+    # print(old_rentals_report_styled)
