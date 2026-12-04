@@ -127,7 +127,7 @@ def main() -> None:
         update_remote_database.financial_tables()
 
     if rental_changes:
-        old_rentals_report = create_reports.unregistered_rentals()
+        create_reports.unregistered_rentals(rental_changes)
 
     if owner_changes.empty and sale_changes.empty:
         logger.info("NO SALES AND OWNER CHANGES")
