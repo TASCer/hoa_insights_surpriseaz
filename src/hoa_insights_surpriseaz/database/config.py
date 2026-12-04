@@ -6,6 +6,10 @@ from hoa_insights_surpriseaz.config import PROJECT_ROOT
 
 load_dotenv()
 
+# FOLDER/PATHS
+SEED_LEGAL_CODES = PROJECT_ROOT / "database" /"seed_data" / "assessors_legal_codes.csv"
+SEED_PARCELS = PROJECT_ROOT / "database" / "setup" / "seed_data" / "parcel_constants.csv"
+SEED_MANAGEMENT = PROJECT_ROOT / "database" / "setup" / "seed_data" / "surprise_hoa_management.csv"
 # DATABASE CONNECT
 PROD_LOCAL_DB_URI = f"{os.environ['PROD_LOCAL_DB_USER']}:{os.environ['PROD_LOCAL_DB_USER_PASSWORD']}@{os.environ['PROD_LOCAL_DB_HOST']}/{os.environ['PROD_LOCAL_DB_NAME']}"
 PROD_REMOTE_DB_URI = f"{os.environ['PROD_REMOTE_DB_USER']}:{os.environ['PROD_REMOTE_DB_USER_PASSWORD']}@{os.environ['PROD_REMOTE_DB_HOST']}/{os.environ['PROD_REMOTE_DB_NAME']}"

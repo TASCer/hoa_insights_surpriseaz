@@ -1,27 +1,15 @@
 from pathlib import Path
-
+from hoa_insights_surpriseaz.database.config import SEED_PARCELS, SEED_MANAGEMENT
 from hoa_insights_surpriseaz.database.setup import (
     populate_local_tables,
 )
-
+print(SEED_MANAGEMENT, SEED_PARCELS)
 PARCELS_FILE: Path = (
-    Path.cwd()
-    / "src"
-    / "hoa_insights_surpriseaz"
-    / "database"
-    / "setup"
-    / "seed_data"
-    / "parcel_constants.csv"
+    SEED_PARCELS
 )
 
 MANAGEMENT_FILE: Path = (
-    Path.cwd()
-    / "src"
-    / "hoa_insights_surpriseaz"
-    / "database"
-    / "setup"
-    / "seed_data"
-    / "surpriseaz-hoa-management.csv"
+SEED_MANAGEMENT
 )
 
 
