@@ -2,9 +2,6 @@
 import pytest
 from dotenv import load_dotenv
 
-from conftest import get_updates
-from hoa_insights_surpriseaz.database import get_updated_parcel_data
-
 load_dotenv()
 
 

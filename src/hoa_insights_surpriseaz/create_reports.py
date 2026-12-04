@@ -127,8 +127,14 @@ def unregistered_rentals(data: list):
 
     old_rentals = DataFrame(data)
 
-    unregistered_rentals_caption: str = f"RECENTLY UNREGISTERED RENTALS <br> PROCESSED: {get_now()}"
-    old_rentals_report_styled = old_rentals.style.set_table_styles(styles.rental_updates()).set_caption(unregistered_rentals_caption).hide(axis="index")
+    unregistered_rentals_caption: str = (
+        f"RECENTLY UNREGISTERED RENTALS <br> PROCESSED: {get_now()}"
+    )
+    old_rentals_report_styled = (
+        old_rentals.style.set_table_styles(styles.rental_updates())
+        .set_caption(unregistered_rentals_caption)
+        .hide(axis="index")
+    )
 
     old_rentals_report_styled.to_html("./unregistered_rentals.html")
     logger.info("created unregistered rentals report....")

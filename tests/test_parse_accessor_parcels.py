@@ -35,6 +35,8 @@ def test_parse_psuedo_api_new(parse_new_parcel_data) -> None:
     assert type(parsed_test_update_rentals[0]) is Rentals
 
     updated_owners = [o for o in parsed_test_update_parcels if o.APN == "509-11-455"]
+    assert repr(updated_owners[0].APN) == "'509-11-455'"
+    # assert repr(updated_owners[0]) == "'509-11-455'" "'BUYER NEW A'" "'1235544'"
     assert updated_owners[0].OWNER == "BUYER NEW A"
     assert updated_owners[0].SALE_DATE == dt.date(2026, 1, 1)
     assert updated_owners[0].SALE_PRICE == "375000"

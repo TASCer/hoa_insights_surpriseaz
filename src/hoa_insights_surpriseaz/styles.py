@@ -128,8 +128,11 @@ def rental_updates() -> list[dict]:
         # ),
         dict(
             selector="td",
-            props=[("color", "red"), ("font-size", "14px"), ("border", "2px solid black"),
-],
+            props=[
+                ("color", "red"),
+                ("font-size", "14px"),
+                ("border", "2px solid black"),
+            ],
         ),
         # dict(
         #     selector="td:nth-child(2n+2)",
