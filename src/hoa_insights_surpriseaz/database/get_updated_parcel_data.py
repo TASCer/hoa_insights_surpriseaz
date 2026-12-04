@@ -92,11 +92,14 @@ def all_updates(
             new_owners: list = [x for x in q_new_owners]
 
             q_old_rentals: CursorResult = conn.execute(
-                statement=select(HistoricalRegisteredRentals)
-                # .join(target=Parcel, onclause=HistoricalSales.APN == Parcel.APN)
+                statement=select(HistoricalRegisteredRentals, Parcel.COMMUNITY)
+                .join(
+                    target=Parcel,
+                    onclause=HistoricalRegisteredRentals.APN == Parcel.APN,
+                )
                 .where(HistoricalRegisteredRentals.TS >= get_now().date())
             )
-            old_rentals: list = [x for x in q_old_rentals]
+            old_rentals: list = [dict(r._mapping) for r in q_old_rentals]
             print(old_rentals)
 
         except exc.OperationalError:

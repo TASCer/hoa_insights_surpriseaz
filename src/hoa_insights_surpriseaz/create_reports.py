@@ -13,7 +13,7 @@ from hoa_insights_surpriseaz.utils.number_formatter import format_price
 logger: Logger = logging.getLogger(__name__)
 
 
-def owners_report(
+def owner_changes(
     parcel_updates: DataFrame, html_parcel_changes: Path, pdf_parcel_changes: Path
 ) -> Path:
     """
@@ -90,7 +90,7 @@ def owners_report(
     return Path(html_parcel_changes / "recent_changes.html")
 
 
-def sales_report(
+def sale_changes(
     community_avg_prices: DataFrame, html_file: Path, pdf_file: Path
 ) -> Path:
     """
@@ -120,3 +120,9 @@ def sales_report(
     logger.info("created community sales report.")
 
     return Path(html_file / "community_ytd_sales_avg.html")
+
+
+def unregistered_rentals(data: list):
+    logger.info("creating unregistered_rentals report....")
+    old_rentals = DataFrame(data)
+    print("OLD RENTALS", old_rentals)
