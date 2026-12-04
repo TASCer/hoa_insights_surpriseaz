@@ -2,9 +2,6 @@ import logging
 from _collections_abc import Sequence
 from logging import Logger
 
-from sqlalchemy import Engine, create_engine, exc, select
-from sqlalchemy.orm import Session
-
 from hoa_insights_surpriseaz.database.config import (
     PROD_LOCAL_DB_URI,
     PROD_REMOTE_DB_URI,
@@ -13,6 +10,8 @@ from hoa_insights_surpriseaz.database.models_remote import (
     Community,
     CommunityManagement,
 )
+from sqlalchemy import Engine, create_engine, exc, select
+from sqlalchemy.orm import Session
 
 LOCAL_ENGINE: Engine = create_engine(f"mysql+pymysql://{PROD_LOCAL_DB_URI}", echo=False)
 REMOTE_ENGINE: Engine = create_engine(

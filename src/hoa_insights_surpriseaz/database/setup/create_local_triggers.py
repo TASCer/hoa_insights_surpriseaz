@@ -1,8 +1,6 @@
 import logging
 from logging import Logger
 
-from sqlalchemy import Engine, exc, text
-
 from hoa_insights_surpriseaz.database.config import (
     MANAGEMENT_TABLE,
     OWNERS_TABLE,
@@ -14,6 +12,7 @@ from hoa_insights_surpriseaz.database.config import (
     TRG_AFTER_RENTAL_UNREGISTERED,
     TRG_AFTER_SALE_UPDATE,
 )
+from sqlalchemy import Engine, exc, text
 
 logger: Logger = logging.getLogger(__name__)
 

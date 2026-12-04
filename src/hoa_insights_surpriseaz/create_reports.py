@@ -131,7 +131,7 @@ def unregistered_rentals(data: list):
         f"RECENTLY UNREGISTERED RENTALS <br> PROCESSED: {get_now()}"
     )
     old_rentals_report_styled = (
-        old_rentals.style.set_table_styles(styles.rental_updates())
+        old_rentals.style.set_table_styles(styles.rental_updates())  # ty: ignore[invalid-argument-type]
         .set_caption(unregistered_rentals_caption)
         .hide(axis="index")
     )

@@ -2,9 +2,6 @@ import logging
 from logging import Formatter, Logger
 from pathlib import Path
 
-from sqlalchemy import Engine, create_engine
-from sqlalchemy.orm import Session
-
 from hoa_insights_surpriseaz.database.config import (
     DB_INIT_LOG_NAME,
     PROD_LOCAL_DB_URI,
@@ -16,6 +13,8 @@ from hoa_insights_surpriseaz.database.setup import (
     populate_local_tables,
     populate_remote_tables,
 )
+from sqlalchemy import Engine, create_engine
+from sqlalchemy.orm import Session
 
 root_logger: Logger = logging.getLogger()
 root_logger.setLevel(logging.INFO)

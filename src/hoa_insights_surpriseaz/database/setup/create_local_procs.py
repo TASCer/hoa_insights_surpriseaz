@@ -1,9 +1,8 @@
 import logging
 from logging import Logger
 
-from sqlalchemy import Engine, exc, text
-
 from hoa_insights_surpriseaz.database.config import PROC_UPDATE_COMMUNITIES
+from sqlalchemy import Engine, exc, text
 
 logger: Logger = logging.getLogger(__name__)
 

@@ -105,7 +105,7 @@ def main() -> None:
     )
 
     if not owner_changes.empty:
-        html_owner_report_file: Path = create_reports.owners_report(
+        html_owner_report_file: Path = create_reports.owner_changes(
             owner_changes, HTML_REPORT_CHANGES, PDF_REPORT_CHANGES
         )
         if html_owner_report_file.exists():
@@ -115,7 +115,7 @@ def main() -> None:
         update_remote_database.rental_tables()
 
     if not sale_changes.empty:
-        html_financial_report_file: Path = create_reports.sales_report(
+        html_financial_report_file: Path = create_reports.sale_changes(
             community_avg_prices=sale_changes,
             html_file=HTML_REPORT_FINANCIAL,
             pdf_file=PDF_REPORT_FINANCIAL,
