@@ -100,7 +100,6 @@ def all_updates(
                 .where(HistoricalRegisteredRentals.TS >= get_now().date())
             )
             old_rentals: list = [dict(r._mapping) for r in q_old_rentals]
-            print(old_rentals)
 
         except exc.OperationalError:
             logger.exception("db issue")

@@ -12,9 +12,6 @@ load_dotenv()
 def test_get_updates_db(get_updates) -> None:
     new_owners, old_owners, new_sales, old_sales, old_rentals = get_updates
 
-    print("OWNERS", new_owners[0][0])
-    print("SALES", new_sales[0][0])
-
     assert len(old_rentals) == 1
     assert len(new_owners) == 4
     assert len(new_sales) == 4
