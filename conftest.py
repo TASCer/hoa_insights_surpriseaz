@@ -22,7 +22,6 @@ TEST_MANAGEMENT_CSV_PATH: Path = (
 TEST_LOCAL_DB_URI = f"{os.environ['TEST_LOCAL_DB_USER']}:{os.environ['TEST_LOCAL_DB_USER_PASSWORD']}@{os.environ['TEST_LOCAL_DB_HOST']}/{os.environ['TEST_LOCAL_DB_NAME']}"
 TEST_REMOTE_DB_URI = f"{os.environ['TEST_REMOTE_DB_USER']}:{os.environ['TEST_REMOTE_DB_USER_PASSWORD']}@{os.environ['TEST_REMOTE_DB_HOST']}/{os.environ['TEST_REMOTE_DB_NAME']}"
 
-
 TEST_LOCAL_ENGINE: Engine = create_engine(
     f"mysql+pymysql://{TEST_LOCAL_DB_URI}", echo=False
 )
