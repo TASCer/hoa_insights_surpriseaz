@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from hoa_insights_surpriseaz.parse_fetched_parcels import owners_data
 from hoa_insights_surpriseaz.schemas import Owners, Rentals
+from hoa_insights_surpriseaz.database import get_updated_parcel_data
 
 load_dotenv()
 
@@ -118,3 +119,11 @@ def parse_new_parcel_data(get_new_parcel_data) -> tuple[list[Owners], list[Renta
     )
 
     return test_parsed_new_parcel_data, test_parsed_new_rentals_data
+
+
+@pytest.fixture()
+def get_updates(test_create_local_session) -> tuple[list[str], list[str], list[str], list[str], list[str]]:
+    new_owners, old_owners, new_sales, old_sales, old_rentals = get_updated_parcel_data.all_updates(TEST_LOCAL_DB_URI
+    )
+
+    return new_owners, old_owners, new_sales, old_sales, old_rentals
