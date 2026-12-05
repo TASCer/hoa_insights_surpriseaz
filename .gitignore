@@ -23,3 +23,4 @@ src/hoa_insights_surpriseaz/output/pdf/parcel_changes/recent_changes.pdf
 .coverage
 issues.txt
 /src/hoa_insights_surpriseaz/database/setup/__database-setup__log
+unregistered_rentals.html

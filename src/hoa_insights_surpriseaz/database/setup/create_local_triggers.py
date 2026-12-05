@@ -153,3 +153,15 @@ def all_triggers(engine: Engine) -> bool:
             )
         )
     )
+
+
+if __name__ == "__main__":
+    from hoa_insights_surpriseaz.database.config import PROD_LOCAL_DB_URI
+    import os
+    from sqlalchemy import create_engine
+
+    engine = f"mysql+pymysql://{os.environ['PROD_LOCAL_DB_USER']}:{os.environ['PROD_LOCAL_DB_USER_PASSWORD']}@{os.environ['PROD_LOCAL_DB_HOST']}/{os.environ['PROD_LOCAL_DB_NAME']}"
+
+    print(PROD_LOCAL_DB_URI)
+    db = create_engine(PROD_LOCAL_DB_URI)
+    print(rentals_table_triggers(db))
