@@ -12,7 +12,7 @@ SEED_PARCELS = (
     PROJECT_ROOT / "database" / "setup" / "seed_data" / "parcel_constants.csv"
 )
 SEED_MANAGEMENT = (
-    PROJECT_ROOT / "database" / "setup" / "seed_data" / "surprise_hoa_management.csv"
+    PROJECT_ROOT / "database" / "setup" / "seed_data" / "surpriseaz-hoa-management.csv"
 )
 # DATABASE CONNECT
 PROD_LOCAL_DB_URI = f"{os.environ['PROD_LOCAL_DB_USER']}:{os.environ['PROD_LOCAL_DB_USER_PASSWORD']}@{os.environ['PROD_LOCAL_DB_HOST']}/{os.environ['PROD_LOCAL_DB_NAME']}"
