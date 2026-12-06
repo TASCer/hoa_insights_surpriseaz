@@ -17,8 +17,14 @@ from sqlalchemy import Engine, exc, text
 logger: Logger = logging.getLogger(__name__)
 
 
-def owners_table_triggers(db) -> bool:
-    with db.connect() as conn, conn.begin():
+def owners_table_triggers(db_engine: Engine) -> bool:
+    """
+    Function creates all triggers for OWNERS table
+
+    :param db_engine: database engine
+    :return: True if all triggers created
+    """
+    with db_engine.connect() as conn, conn.begin():
         try:
             conn.execute(text(f"DROP TRIGGER IF EXISTS {TRG_AFTER_SALE_UPDATE}"))
             trig_sales: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `{TRG_AFTER_SALE_UPDATE}`
@@ -70,8 +76,15 @@ def owners_table_triggers(db) -> bool:
     return True
 
 
-def rentals_table_triggers(db):
-    with db.connect() as conn, conn.begin():
+def rentals_table_triggers(db_engine: Engine) -> bool:
+    """
+    Function creates all triggers for RENTALS table
+
+    :param db_engine: database engine
+    :return: True if all triggers created
+    """
+
+    with db_engine.connect() as conn, conn.begin():
         try:
             conn.execute(text(f"DROP TRIGGER IF EXISTS {TRG_AFTER_RENTAL_REMOVAL}"))
             trig_rental_removed: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `{TRG_AFTER_RENTAL_REMOVAL}`
@@ -109,8 +122,15 @@ def rentals_table_triggers(db):
     return True
 
 
-def management_table_triggers(db):
-    with db.connect() as conn, conn.begin():
+def management_table_triggers(db_engine: Engine) -> bool:
+    """
+    Function creates all triggers for COMMUNITY_MANAGERS table
+
+    :param db_engine: database engine
+    :return: True if all triggers created
+    """
+
+    with db_engine.connect() as conn, conn.begin():
         try:
             conn.execute(text(f"DROP TRIGGER IF EXISTS {TRG_AFTER_MANAGEMENT_UPDATE}"))
             trig_management: str = f"""CREATE DEFINER=`{PROD_LOCAL_DB_USER}`@`%` TRIGGER `{TRG_AFTER_MANAGEMENT_UPDATE}`
@@ -133,16 +153,16 @@ def management_table_triggers(db):
     return True
 
 
-def all_triggers(engine: Engine) -> bool:
+def all_triggers(db_engine: Engine) -> bool:
     """
-    Function creates all triggers for the local database.
+    Function creates all table triggers for the local database.
 
-    :param engine: database engine
-    :return: True if all triggers created
+    :param db_engine: database engine
+    :return: True if all table triggers created
     """
-    created_owners_triggers = owners_table_triggers(engine)
-    created_rentals_triggers = rentals_table_triggers(engine)
-    created_management_triggers = management_table_triggers(engine)
+    created_owners_triggers = owners_table_triggers(db_engine)
+    created_rentals_triggers = rentals_table_triggers(db_engine)
+    created_management_triggers = management_table_triggers(db_engine)
 
     return bool(
         all(
