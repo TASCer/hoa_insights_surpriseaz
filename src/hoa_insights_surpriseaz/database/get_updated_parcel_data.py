@@ -22,6 +22,8 @@ from hoa_insights_surpriseaz.database.models_local import (
 )
 from hoa_insights_surpriseaz.utils.date_parser import get_now
 
+logger: Logger = logging.getLogger(__name__)
+
 load_dotenv()
 
 
@@ -34,10 +36,9 @@ def all_updates(
     :param db_uri: database identifier, defaults to f"{LOCAL_DB_URI}"
     :return: list of owner changes and list of sale changes
     """
-    logger: Logger = logging.getLogger(__name__)
     engine: Engine = create_engine(f"mysql+pymysql://{db_uri}")
 
-    logger.info("\t\tGetting updated parcels....")
+    logger.info("\t\tGetting updated parcel data....")
     with engine.connect() as conn, conn.begin():
         try:
             q_old_sales: CursorResult[str, str, date, int] = conn.execute(
@@ -104,6 +105,8 @@ def all_updates(
         except exc.OperationalError:
             logger.exception("db issue")
             sys.exit()
+
+    logger.info("\tReceived updated parcel data")
 
     return new_owners, old_owners, new_sales, old_sales, old_rentals
 
