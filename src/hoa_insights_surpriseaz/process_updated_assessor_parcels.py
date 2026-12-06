@@ -4,6 +4,7 @@ from pathlib import Path
 
 from pandas import DataFrame
 
+from hoa_insights_surpriseaz.config import CSV_REMOVED_RENTALS
 from hoa_insights_surpriseaz.database import get_financials, get_updated_parcel_data
 from hoa_insights_surpriseaz.utils.date_parser import logger_date
 
@@ -28,7 +29,7 @@ def merge_save_changes(
     new_owners_change_count = len(new_owners)
     old_sales_change_count: int = len(old_sales)
     new_sales_change_count = len(new_sales)
-    print(f"{new_sales_change_count=} - {old_sales_change_count=}")
+    old_rentals_count = len(old_rentals)
 
     if (
         old_owners_change_count == new_owners_change_count
@@ -71,8 +72,12 @@ def merge_save_changes(
 
     parcel_changes_df.to_csv(path_or_buf=f"{updated_parcels / logger_date()}.csv")
 
-    if old_rentals:
-        print(f"{len(old_rentals)=}")
+    if old_rentals_count > 0:
+        logger.info(f"{old_rentals_count} parcels no longer rental")
+        old_rentals_df = DataFrame(old_rentals)
+        old_rentals_df.to_csv(
+            updated_parcels / f"{logger_date()}-{CSV_REMOVED_RENTALS}"
+        )
 
     return (
         parcel_changes_df,

@@ -27,12 +27,14 @@ CSV_FINANCIAL: Path = PROJECT_ROOT / "output" / "csv" / "financial"
 CSV_FINANCIAL.mkdir(parents=True, exist_ok=True)
 CSV_UPDATED_PARCELS: Path = PROJECT_ROOT / "output" / "csv" / "parcel_changes"
 CSV_UPDATED_PARCELS.mkdir(parents=True, exist_ok=True)
+CSV_REMOVED_RENTALS = "unregistered_rentals.csv"
 MANAGEMENT_CSV_LOCATION: Path = PROJECT_ROOT / "database" / "setup" / "seed_data"
 MANAGEMENT_CSV_FILE: str = "surpriseaz-hoa-management.csv"
 HTML_REPORT_CHANGES: Path = PROJECT_ROOT / "output" / "web_reports" / "parcel_changes"
 HTML_REPORT_CHANGES.mkdir(parents=True, exist_ok=True)
 HTML_REPORT_FINANCIAL: Path = PROJECT_ROOT / "output" / "web_reports" / "financial"
 HTML_REPORT_FINANCIAL.mkdir(parents=True, exist_ok=True)
+HTML_REPORT_RENTALS = "unregistered_rentals.html"
 PDF_REPORT_CHANGES: Path = PROJECT_ROOT / "output" / "pdf" / "parcel_changes"
 PDF_REPORT_CHANGES.mkdir(parents=True, exist_ok=True)
 PDF_REPORT_FINANCIAL: Path = PROJECT_ROOT / "output" / "pdf" / "financial"

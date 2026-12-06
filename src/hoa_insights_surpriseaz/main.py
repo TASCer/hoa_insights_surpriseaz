@@ -18,6 +18,7 @@ from hoa_insights_surpriseaz.config import (
     CSV_UPDATED_PARCELS,
     HTML_REPORT_CHANGES,
     HTML_REPORT_FINANCIAL,
+    HTML_REPORT_RENTALS,
     PDF_REPORT_CHANGES,
     PDF_REPORT_FINANCIAL,
     PROJECT_ROOT,
@@ -127,7 +128,9 @@ def main() -> None:
         update_remote_database.financial_tables()
 
     if rental_changes:
-        create_reports.unregistered_rentals(rental_changes)
+        create_reports.unregistered_rentals(rental_changes, HTML_REPORT_CHANGES)
+        # TODO copy to server. How to test?
+        # file_copier.to_webserver(rental_changes)
 
     if owner_changes.empty and sale_changes.empty:
         logger.info("NO SALES AND OWNER CHANGES")

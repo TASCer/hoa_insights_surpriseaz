@@ -9,6 +9,7 @@ from weasyprint import HTML
 from hoa_insights_surpriseaz import styles
 from hoa_insights_surpriseaz.utils.date_parser import get_now
 from hoa_insights_surpriseaz.utils.number_formatter import format_price
+from hoa_insights_surpriseaz.config import HTML_REPORT_RENTALS
 
 logger: Logger = logging.getLogger(__name__)
 
@@ -122,7 +123,7 @@ def sale_changes(
     return Path(html_file / "community_ytd_sales_avg.html")
 
 
-def unregistered_rentals(data: list):
+def unregistered_rentals(data: list, output):
     logger.info("creating unregistered rentals report....")
 
     old_rentals = DataFrame(data)
@@ -136,5 +137,5 @@ def unregistered_rentals(data: list):
         .hide(axis="index")
     )
 
-    old_rentals_report_styled.to_html("./unregistered_rentals.html")
+    old_rentals_report_styled.to_html(output / f"{HTML_REPORT_RENTALS}")
     logger.info("created unregistered rentals report....")
