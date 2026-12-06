@@ -68,6 +68,7 @@ def parcels_api() -> Sequence[dict]:
         logger.info(f"\t{too_many_requests=}")
         logger.info(f"\t{api_server_issues=}")
         logger.info(f"\t{api_fetch_retries=}")
+        logger.info(f"\t{cloudflare_issues=}")
 
         return consumed_parcel_data
     else:
@@ -97,6 +98,7 @@ async def get_parcel_details(client: RetryClient, sem: Semaphore, url: str) -> d
 
     except aiohttp.ClientResponseError as resp_err:
         resp_code = resp_err.status
+        print(url, resp_code)
         if resp_code == 429:
             too_many_requests += 1
         elif resp_code == 500:
