@@ -29,7 +29,7 @@ def owners(latest_parsed_owners: list, db_uri: str = PROD_LOCAL_DB_URI) -> None:
         with engine.connect() as conn, conn.begin():
             for owner in latest_parsed_owners:
                 try:
-                    insert_statement: Insert = insert(models_local.Owner).values(
+                    insert_statement = insert(models_local.Owner).values(
                         APN=owner.APN,
                         OWNER=owner.OWNER,
                         MAIL_ADX=owner.MAIL_ADX,
@@ -40,7 +40,7 @@ def owners(latest_parsed_owners: list, db_uri: str = PROD_LOCAL_DB_URI) -> None:
                         LEGAL_CODE=owner.LEGAL_CODE,
                         RENTAL=int(owner.RENTAL),
                     )
-                    upsert_statement: Insert = insert_statement.on_duplicate_key_update(
+                    upsert_statement = insert_statement.on_duplicate_key_update(
                         OWNER=owner.OWNER,
                         MAIL_ADX=owner.MAIL_ADX,
                         SALE_DATE=owner.SALE_DATE,
@@ -81,7 +81,7 @@ def rentals(
     with engine.connect() as conn, conn.begin():
         for rental in latest_parsed_rentals:
             try:
-                insert_statement: Insert = insert(models_local.Rentals).values(
+                insert_statement = insert(models_local.Rentals).values(
                     APN=rental.APN,
                     OWNER=rental.OWNER,
                     OWNER_TYPE=rental.OWNER_TYPE,
@@ -90,7 +90,7 @@ def rentals(
                     CONTACT_PH=rental.CONTACT_PH,
                 )
 
-                upsert_statement: Insert = insert_statement.on_duplicate_key_update(
+                upsert_statement = insert_statement.on_duplicate_key_update(
                     OWNER=rental.OWNER,
                     OWNER_TYPE=rental.OWNER_TYPE,
                     CONTACT=rental.CONTACT,

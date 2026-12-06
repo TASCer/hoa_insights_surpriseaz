@@ -2,8 +2,7 @@ import csv
 import logging
 from logging import Logger
 from pathlib import Path
-from typing import Any
-
+from _collections_abc import Sequence
 from dotenv import load_dotenv
 from sqlalchemy import Engine, Update, create_engine, exc, update
 from sqlalchemy.orm import Session
@@ -27,7 +26,7 @@ load_dotenv()
 logger: Logger = logging.getLogger(__name__)
 
 
-def get_managed_communities(parsed_csv: Path) -> list[str]:
+def get_managed_communities(parsed_csv: Path) -> list[list[str]]:
     """
     Function collects managed communities from file.
 
@@ -38,7 +37,7 @@ def get_managed_communities(parsed_csv: Path) -> list[str]:
     try:
         with open(parsed_csv, "r") as f:
             reader = csv.reader(f)
-            communities: list[str | Any] = [c for c in reader]
+            communities: Sequence = [c for c in reader]
             communities.pop(0)
     except FileNotFoundError as ffe:
         communities = []
@@ -154,7 +153,7 @@ def update_managers(
     """
     logger.info("STARTED: DATABASE TABLE UPDATES")
 
-    community_managers: list[str] = get_managed_communities(managers_file)
+    community_managers: list[list[str]] = get_managed_communities(managers_file)
     update_local_table(community_managers)
     update_remote_table(community_managers)
 
