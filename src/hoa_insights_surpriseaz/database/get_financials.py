@@ -3,7 +3,6 @@ import sys
 from logging import Logger
 from pathlib import Path
 
-# from dotenv import load_dotenv
 from pandas import DataFrame, read_sql
 from sqlalchemy import create_engine, exc
 from sqlalchemy.engine import Engine
@@ -39,7 +38,7 @@ def average_sale_prices(finances: Path) -> DataFrame:
             )
             all_sales_ytd.dropna(inplace=True)
 
-            community_totals = read_sql(
+            community_totals: DataFrame = read_sql(
                 q_communities,
                 con=conn,
                 coerce_float=False,
