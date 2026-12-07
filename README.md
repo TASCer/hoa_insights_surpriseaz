@@ -43,16 +43,16 @@ POSSIBLE OTHER DATA SOURCES
 
 ---
 
-~~PDF financial report functionality previously needed [pdfkit Python module](https://pypi.org/project/pdfkit/) and [wkhtmltopdf](https://wkhtmltopdf.org/) (mothballed)~~
+~~PDF report processing previously used [pdfkit Python module](https://pypi.org/project/pdfkit/) and [wkhtmltopdf](https://wkhtmltopdf.org/) (mothballed)~~
 
-PDF financial report functionality now uses [weasyprint](https://pypi.org/project/weasyprint/)
+PDF report processing now uses [weasyprint](https://pypi.org/project/weasyprint/)
 
 - [installation](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#troubleshooting)
 
 Community Management information provided by:
 
 - [Selenium](https://www.selenium.dev/) for PDF file download
-- [tabula-py](https://tabula-py.readthedocs.io/en/latest/getting_started.html) for PDF file conversion
+- [tabula-py](https://tabula-py.readthedocs.io/en/latest/getting_started.html) for PDF file table processing
 
 ---
 
