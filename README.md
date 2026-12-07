@@ -47,7 +47,7 @@ POSSIBLE OTHER DATA SOURCES
 
 PDF financial report functionality now uses [weasyprint](https://pypi.org/project/weasyprint/)
 
-- [installion](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#troubleshooting)
+- [installation](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#troubleshooting)
 
 Community Management information provided by:
 
@@ -64,7 +64,7 @@ Community Management information provided by:
 
 #### src/utils folder contains
 
-- various parsers/formaters/helpers
+- various parsers/helpers
 
 ---
 
